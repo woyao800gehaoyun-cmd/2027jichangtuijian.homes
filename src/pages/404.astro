@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`页面未找到｜${SITE.brandZh}`}
+  description="抱歉，你访问的页面不存在，可以通过站内搜索或返回首页继续浏览。"
+  canonicalPath="/404/"
+  pagefindIgnore={true}
+>
+  <section class="section-block">
+    <div class="container reading-container" style="text-align: center; padding-block: 3rem;">
+      <span class="eyebrow">404 · PAGE NOT FOUND</span>
+      <h1>未找到你访问的页面</h1>
+      <p class="section-lead" style="margin-inline: auto; margin-bottom: 1.75rem;">
+        该链接可能已调整或拼写有误。你可以返回首页，或使用 Pagefind 全文搜索查找目标专题。
+      </p>
+      <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+        <a href="/" class="btn btn--primary">返回首页</a>
+        <a href="/search/" class="btn btn--secondary">前往站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

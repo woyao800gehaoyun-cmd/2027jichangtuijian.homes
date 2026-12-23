@@ -1,0 +1,523 @@
+---
+import '../styles/global.css';
+import { SITE, PRIMARY_NAV, SECTION_LIST } from '../data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, unknown>[];
+  pagefindIgnore?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  breadcrumbs = [],
+  jsonLd = [],
+  pagefindIgnore = false,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = `${SITE.domain}${normalizedPath === '//' ? '/' : normalizedPath}`;
+const ogImageUrl = `${SITE.domain}${SITE.ogImage}`;
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: `${SITE.brandZh}｜${SITE.brandEn}`,
+  url: `${SITE.domain}/`,
+  logo: `${SITE.domain}/favicon.svg`,
+  description: SITE.homeDescription,
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.brandZh,
+  alternateName: SITE.brandEn,
+  url: `${SITE.domain}/`,
+  inLanguage: 'zh-CN',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE.domain}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+
+const breadcrumbSchema =
+  breadcrumbs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbs.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          item: item.url.startsWith('http') ? item.url : `${SITE.domain}${item.url}`,
+        })),
+      }
+    : null;
+
+const allSchemas = [
+  orgSchema,
+  websiteSchema,
+  ...(breadcrumbSchema ? [breadcrumbSchema] : []),
+  ...jsonLd,
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.brandZh} RSS`} href="/rss.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE.brandZh} · ${SITE.brandEn}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only">跳至正文内容</a>
+
+    <header class="site-header" data-pagefind-ignore>
+      <div class="site-header__top">
+        <div class="container site-header__top-inner">
+          <span class="masthead-issue">ISSUE 2026–2027 · 机场场景与网络体验指南</span>
+          <div class="masthead-links">
+            <a href="/faq/">编辑原则与披露</a>
+            <a href="/rss.xml">RSS订阅</a>
+            <a href="/search/">站内检索</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container site-header__main">
+        <a href="/" class="brand-lockup" aria-label="2026-2027机场推荐 首页">
+          <svg class="brand-mark" width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#FBF8F1" stroke="#DDD4C8" stroke-width="2" />
+            <circle cx="32" cy="32" r="18" stroke="#473B31" stroke-width="2" />
+            <path d="M32 14V50M14 32H50" stroke="#647A67" stroke-width="1.5" stroke-dasharray="2 3" />
+            <path d="M23 41L30.2 26.8L41 23L33.8 37.2L23 41Z" fill="#B96D50" />
+            <circle cx="32" cy="32" r="3" fill="#FBF8F1" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-en">AIRPORT EXPERIENCE JOURNAL</span>
+            <span class="brand-zh">2026-2027机场推荐</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="主导航">
+          {PRIMARY_NAV.map((item) => (
+            <a
+              href={item.href}
+              class:list={['primary-nav__link', { 'is-active': currentPath.startsWith(item.href) }]}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav-panel"
+          aria-label="展开导航菜单"
+          id="nav-toggle-btn"
+        >
+          <span>菜单</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-nav-panel" class="mobile-nav" hidden>
+        <div class="container mobile-nav__inner">
+          {PRIMARY_NAV.map((item) => (
+            <a href={item.href} class="mobile-nav__link">
+              {item.label}
+            </a>
+          ))}
+          <div class="mobile-nav__sub">
+            {SECTION_LIST.filter((s) => !PRIMARY_NAV.some((n) => n.href === s.path)).map((sec) => (
+              <a href={sec.path} class="mobile-nav__sublink">
+                {sec.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" data-pagefind-body={pagefindIgnore ? undefined : ''}>
+      <slot />
+    </main>
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <p class="eyebrow">AIRPORT EXPERIENCE JOURNAL</p>
+            <h2 class="footer-title">2026-2027机场推荐</h2>
+            <p class="footer-desc">
+              机场场景与网络体验指南。我们从 AI 工具、流媒体、远程办公、在线学习与多设备使用出发，记录理性可核实的网络体验知识与机场品牌档案。
+            </p>
+            <p class="footer-meta">资料核实基准日：{SITE.verifiedDate} · 正式域名：2027jichangtuijian.homes</p>
+          </div>
+
+          <div class="footer-col">
+            <h3>核心使用场景</h3>
+            <ul>
+              <li><a href="/2026-2027/">2026-2027年度指南</a></li>
+              <li><a href="/scenarios/">使用场景总览</a></li>
+              <li><a href="/ai-experience/">AI网络体验</a></li>
+              <li><a href="/streaming/">流媒体指南</a></li>
+              <li><a href="/remote-work/">远程办公</a></li>
+              <li><a href="/online-learning/">在线学习</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>知识与资料库</h3>
+            <ul>
+              <li><a href="/multi-device/">多设备使用</a></li>
+              <li><a href="/network-experience/">网络体验知识</a></li>
+              <li><a href="/traffic-guide/">流量与套餐指南</a></li>
+              <li><a href="/brands/">品牌资料库</a></li>
+              <li><a href="/daily-guide/">日常网络指南</a></li>
+              <li><a href="/faq/">常见问题与原则</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>实用工具与索引</h3>
+            <ul>
+              <li><a href="/#scenario-selector">场景需求选择器</a></li>
+              <li><a href="/#traffic-estimator">流量需求估算器</a></li>
+              <li><a href="/#network-glossary">网络体验知识卡</a></li>
+              <li><a href="/brands/#brand-comparison">品牌资料比较</a></li>
+              <li><a href="/search/">Pagefind 站内搜索</a></li>
+              <li><a href="/sitemap-index.xml">XML Sitemap</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="disclosure-note footer-disclosure">
+          <strong>编辑独立与商业披露：</strong>
+          {SITE.disclosure}
+        </div>
+
+        <div class="footer-bottom">
+          <span>© 2026–2027 {SITE.brandZh} · {SITE.brandEn}</span>
+          <span>仅提供客观网络知识与公开品牌资料整理，不保证第三方平台地区政策或解锁状态。</span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('nav-toggle-btn');
+        const panel = document.getElementById('mobile-nav-panel');
+        if (btn && panel) {
+          btn.addEventListener('click', () => {
+            const expanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', String(!expanded));
+            panel.hidden = expanded;
+          });
+        }
+
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targets = document.querySelectorAll('.reveal-on-scroll');
+        if (reduced || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+        } else {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+          );
+          targets.forEach((el) => io.observe(el));
+        }
+      })();
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    background-color: var(--paper-light);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .site-header__top {
+    border-bottom: 1px solid var(--border);
+    background-color: var(--paper);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .site-header__top-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.42rem;
+    flex-wrap: wrap;
+  }
+
+  .masthead-issue {
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  .masthead-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .masthead-links a {
+    color: var(--muted);
+  }
+
+  .masthead-links a:hover {
+    color: var(--clay);
+  }
+
+  .site-header__main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-block: 0.85rem;
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--ink-strong);
+    min-width: 0;
+  }
+
+  .brand-mark {
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .brand-en {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--sage);
+    font-weight: 600;
+  }
+
+  .brand-zh {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .primary-nav {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  @media (min-width: 1024px) {
+    .primary-nav {
+      display: flex;
+    }
+    .nav-toggle {
+      display: none !important;
+    }
+  }
+
+  .primary-nav__link {
+    padding: 0.42rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .primary-nav__link:hover,
+  .primary-nav__link.is-active {
+    background-color: var(--paper);
+    color: var(--clay-dark);
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--paper);
+    color: var(--ink-strong);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobile-nav {
+    border-top: 1px solid var(--border);
+    background-color: var(--paper-light);
+    padding-block: 1rem 1.25rem;
+  }
+
+  .mobile-nav__inner {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .mobile-nav__link {
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink-strong);
+    font-weight: 600;
+    background-color: var(--paper);
+  }
+
+  .mobile-nav__sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-nav__sublink {
+    font-size: 0.84rem;
+    color: var(--muted);
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--white);
+  }
+
+  .site-footer {
+    background-color: var(--paper-light);
+    border-top: 1px solid var(--border);
+    padding-block: 3.5rem 2.25rem;
+    margin-top: 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    }
+  }
+
+  .footer-title {
+    font-size: 1.4rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .footer-desc {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .footer-meta {
+    font-size: 0.82rem;
+    color: var(--sage);
+    margin-bottom: 0;
+  }
+
+  .footer-col h3 {
+    font-size: 0.96rem;
+    margin-bottom: 0.85rem;
+    color: var(--ink-strong);
+  }
+
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .footer-col a {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .footer-col a:hover {
+    color: var(--clay);
+  }
+
+  .footer-disclosure {
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+</style>

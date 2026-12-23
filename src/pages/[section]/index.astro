@@ -1,0 +1,257 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ScenarioSelector from '../../components/ScenarioSelector.astro';
+import TrafficEstimator from '../../components/TrafficEstimator.astro';
+import ExperienceCards from '../../components/ExperienceCards.astro';
+import BrandDirectory from '../../components/BrandDirectory.astro';
+import BrandComparison from '../../components/BrandComparison.astro';
+import FAQAccordion from '../../components/FAQAccordion.astro';
+import { SECTIONS, SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return Object.keys(SECTIONS).map((section) => ({
+    params: { section },
+  }));
+}
+
+const { section } = Astro.params;
+const meta = SECTIONS[section!];
+const allArticles = await getCollection('articles');
+const sectionArticles = allArticles
+  .filter((a) => a.data.section === section)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const aggregatedFaqs =
+  section === 'faq'
+    ? sectionArticles.flatMap((a) => a.data.faqs).slice(0, 8)
+    : [];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: meta.title,
+  description: meta.description,
+  url: `${SITE.domain}${meta.path}`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: sectionArticles.map((art, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: art.data.title,
+      url: `${SITE.domain}/${art.data.section}/${art.data.slug}/`,
+    })),
+  },
+};
+
+const faqSchema =
+  aggregatedFaqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: aggregatedFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  canonicalPath={meta.path}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: meta.name, url: meta.path },
+  ]}
+  jsonLd={[itemListSchema, ...(faqSchema ? [faqSchema] : [])]}
+>
+  <section class="hub-hero">
+    <div class="container">
+      <nav aria-label="面包屑导航">
+        <ol class="breadcrumb">
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">{meta.name}</li>
+        </ol>
+      </nav>
+      <span class="eyebrow">{meta.enLabel} · 栏目专题</span>
+      <h1>{meta.name}</h1>
+      <p class="hub-lead">{meta.description}</p>
+    </div>
+  </section>
+
+  {section === 'scenarios' && (
+    <section class="section-block section-block--light">
+      <div class="container">
+        <ScenarioSelector />
+      </div>
+    </section>
+  )}
+
+  {section === 'traffic-guide' && (
+    <section class="section-block section-block--light">
+      <div class="container">
+        <TrafficEstimator />
+      </div>
+    </section>
+  )}
+
+  {section === 'network-experience' && (
+    <section class="section-block section-block--light">
+      <div class="container">
+        <ExperienceCards />
+      </div>
+    </section>
+  )}
+
+  {section === 'brands' && (
+    <section class="section-block section-block--light">
+      <div class="container" style="display: grid; gap: 2.5rem;">
+        <BrandDirectory />
+        <BrandComparison />
+      </div>
+    </section>
+  )}
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">CURATED ARTICLES · 共 {sectionArticles.length} 篇</span>
+          <h2>本栏目专题文章</h2>
+        </div>
+      </div>
+
+      <div class="hub-article-list">
+        {sectionArticles.map((art) => (
+          <article class="hub-article-card">
+            <div class="hub-article-card__meta">
+              <span class="tag tag--clay">
+                {art.data.articleType === 'pillar'
+                  ? '核心支柱'
+                  : art.data.articleType === 'deep-guide'
+                    ? '深度专题'
+                    : '问题解析'}
+              </span>
+              <span class="tag tag--outline">核实日期：{art.data.verifiedAt}</span>
+            </div>
+            <h3>
+              <a href={`/${art.data.section}/${art.data.slug}/`}>{art.data.title}</a>
+            </h3>
+            <p class="hub-article-card__desc">{art.data.answerFirst}</p>
+            <div class="hub-article-card__foot">
+              <span class="kw-chip">核心主题：{art.data.primaryKeyword}</span>
+              <a href={`/${art.data.section}/${art.data.slug}/`} class="btn btn--ghost">阅读完整指南 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {section === 'faq' && aggregatedFaqs.length > 0 && (
+    <section class="section-block section-block--light">
+      <div class="container reading-container">
+        <span class="eyebrow">QUICK ANSWERS</span>
+        <h2 style="margin-bottom: 1.25rem;">高频问题速查</h2>
+        <FAQAccordion items={aggregatedFaqs} />
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hub-hero {
+    padding-block: 2.25rem 2.75rem;
+    background-color: var(--paper-light);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hub-hero h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 0.75rem;
+  }
+
+  .hub-lead {
+    color: var(--muted);
+    max-width: 66ch;
+    font-size: 1.05rem;
+    margin-bottom: 0;
+  }
+
+  .hub-article-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 820px) {
+    .hub-article-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .hub-article-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .hub-article-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--clay);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .hub-article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .hub-article-card h3 {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+
+  .hub-article-card h3 a {
+    color: var(--ink-strong);
+  }
+
+  .hub-article-card h3 a:hover {
+    color: var(--clay);
+  }
+
+  .hub-article-card__desc {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .hub-article-card__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .kw-chip {
+    font-size: 0.82rem;
+    color: var(--sage);
+    font-weight: 600;
+  }
+</style>

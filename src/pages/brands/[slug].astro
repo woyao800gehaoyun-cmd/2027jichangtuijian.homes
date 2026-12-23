@@ -1,0 +1,421 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialArticle from '../../components/EditorialArticle.astro';
+import { getAllBrands, type BrandRecord } from '../../data/brands/index';
+import { getPackagesByBrandId } from '../../data/packages/index';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const brands = getAllBrands();
+  const brandPaths = brands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { kind: 'brand' as const, brand },
+  }));
+
+  const articles = await getCollection('articles');
+  const articlePaths = articles
+    .filter((entry) => entry.data.section === 'brands')
+    .map((entry) => ({
+      params: { slug: entry.data.slug },
+      props: { kind: 'article' as const, entry },
+    }));
+
+  return [...brandPaths, ...articlePaths];
+}
+
+const props = Astro.props;
+const allArticles = await getCollection('articles');
+
+let RenderedContent: any = null;
+let BrandReviewContent: any = null;
+let brandReviewWordCount = 0;
+let articleWordCount = 0;
+let relatedArticles: any[] = [];
+
+if (props.kind === 'article') {
+  const { Content } = await render(props.entry);
+  RenderedContent = Content;
+  const rawBody = props.entry.body ?? '';
+  articleWordCount = rawBody
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\|.*\|/g, '')
+    .replace(/[#>*`_\-\[\]\(\)]/g, '')
+    .replace(/\s+/g, '').length;
+  relatedArticles = allArticles
+    .filter((a) => a.data.slug !== props.entry.data.slug && a.data.section === 'brands')
+    .slice(0, 3)
+    .map((a) => ({
+      title: a.data.title,
+      description: a.data.description,
+      section: a.data.section,
+      slug: a.data.slug,
+      articleType: a.data.articleType,
+    }));
+}
+
+const brand: BrandRecord | null = props.kind === 'brand' ? props.brand : null;
+const brandRankLabel = brand ? (brand.rank <= 5 ? `综合推荐第 ${brand.rank} 名` : `候选品牌 #${brand.rank}`) : '';
+const brandPackages = brand ? getPackagesByBrandId(brand.id) : [];
+const otherBrands = brand ? getAllBrands().filter((b) => b.id !== brand.id).slice(0, 4) : [];
+
+if (brand) {
+  const allReviews = await getCollection('brandReviews');
+  const reviewEntry = allReviews.find((r) => r.data.brandSlug === brand.slug);
+  if (reviewEntry) {
+    const rendered = await render(reviewEntry);
+    BrandReviewContent = rendered.Content;
+    const raw = reviewEntry.body ?? '';
+    brandReviewWordCount = raw
+      .replace(/```[\s\S]*?```/g, '')
+      .replace(/\|.*\|/g, '')
+      .replace(/[#>*`_\-\[\]\(\)]/g, '')
+      .replace(/\s+/g, '').length;
+  }
+}
+---
+
+{props.kind === 'article' ? (
+  <BaseLayout
+    title={`${props.entry.data.title}｜${SITE.brandZh}`}
+    description={props.entry.data.description}
+    canonicalPath={`/brands/${props.entry.data.slug}/`}
+    ogType="article"
+    breadcrumbs={[
+      { name: '首页', url: '/' },
+      { name: '品牌资料库', url: '/brands/' },
+      { name: props.entry.data.title, url: `/brands/${props.entry.data.slug}/` },
+    ]}
+    jsonLd={[
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: props.entry.data.title,
+        description: props.entry.data.description,
+        dateModified: props.entry.data.verifiedAt,
+        datePublished: props.entry.data.verifiedAt,
+      },
+    ]}
+  >
+    <EditorialArticle
+      title={props.entry.data.title}
+      description={props.entry.data.description}
+      section="brands"
+      articleType={props.entry.data.articleType}
+      primaryKeyword={props.entry.data.primaryKeyword}
+      answerFirst={props.entry.data.answerFirst}
+      verifiedAt={props.entry.data.verifiedAt}
+      sources={props.entry.data.sources}
+      faqs={props.entry.data.faqs}
+      relatedArticles={relatedArticles}
+      wordCount={articleWordCount}
+    >
+      {RenderedContent && <RenderedContent />}
+    </EditorialArticle>
+  </BaseLayout>
+) : brand && (
+  <BaseLayout
+    title={`${brand.name}品牌资料与套餐档案｜${SITE.brandZh}`}
+    description={`${brand.name}公开品牌档案，整理其适用观察场景、套餐字段、线路资料、支持设备、商业推广披露与待核实清单。`}
+    canonicalPath={`/brands/${brand.slug}/`}
+    breadcrumbs={[
+      { name: '首页', url: '/' },
+      { name: '品牌资料库', url: '/brands/' },
+      { name: brand.name, url: `/brands/${brand.slug}/` },
+    ]}
+  >
+    <section class="brand-detail">
+      <div class="container">
+        <nav aria-label="面包屑导航">
+          <ol class="breadcrumb">
+            <li><a href="/">首页</a></li>
+            <li><a href="/brands/">品牌资料库</a></li>
+            <li aria-current="page">{brand.name}</li>
+          </ol>
+        </nav>
+
+        <header class="brand-detail__head">
+          <div>
+            <span class="eyebrow">BRAND ARCHIVE · {brandRankLabel} · {brand.tagline}</span>
+            <h1>{brand.name}</h1>
+            <p class="brand-detail__summary">{brand.summary}</p>
+            <div class="brand-tags">
+              {brand.scenarioTags.map((t) => (
+                <span class="tag">{t}</span>
+              ))}
+              <span class="tag tag--clay">专属优惠码：{brand.promoCode}</span>
+              <span class="tag tag--outline">核实日期：{brand.verifiedAt}</span>
+            </div>
+          </div>
+
+          <div class="brand-cta-box">
+            <p class="brand-cta-box__label">商业推广入口区（与编辑评价分离）</p>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--ink-strong);">
+              <strong>{brand.featuredPlanNote}</strong>
+            </p>
+            <a
+              href={brand.registerUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              class="btn btn--primary"
+            >
+              前往 {brand.name} 官网（优惠码：{brand.promoCode}）
+            </a>
+            <p class="brand-cta-box__note">{brand.promotionDisclosure}</p>
+          </div>
+        </header>
+
+        <div class="brand-detail__grid">
+          <div class="detail-main">
+            <h2>为什么排在这个位置？（消费者视角说明）</h2>
+            <p style="font-size: 1rem; line-height: 1.85; color: var(--ink); margin-bottom: 1.5rem;">
+              {brand.rankingReason}
+            </p>
+
+            <h2>完整公开套餐与价格表（折前原价，共 {brandPackages.length} 档）</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>套餐名称</th>
+                    <th>折前价格</th>
+                    <th>流量配额</th>
+                    <th>计费周期</th>
+                    <th>定位说明</th>
+                    <th>优惠码</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {brandPackages.map((pkg) => (
+                    <tr style={pkg.isRecommended ? 'background-color: var(--paper-light); font-weight: 600;' : undefined}>
+                      <td>{pkg.planName}</td>
+                      <td>{pkg.price}</td>
+                      <td>{pkg.traffic}</td>
+                      <td>{pkg.billingCycle}</td>
+                      <td>{pkg.routeNote}</td>
+                      <td><strong>{pkg.promoCode}</strong></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <h2 style="margin-top: 2rem;">稳定性、线路、客服与设备兼容资料</h2>
+            <dl class="detail-dl">
+              <div>
+                <dt>稳定性与晚高峰侧重</dt>
+                <dd>{brand.stabilityFocus}</dd>
+              </div>
+              <div>
+                <dt>客服与工单处理体验</dt>
+                <dd>{brand.supportFocus}</dd>
+              </div>
+              <div>
+                <dt>线路资料说明</dt>
+                <dd>{brand.routeInfo}</dd>
+              </div>
+              <div>
+                <dt>支持设备与客户端</dt>
+                <dd>{brand.supportedDevices} · {brand.supportedClients}</dd>
+              </div>
+              <div>
+                <dt>数据来源与核实日期</dt>
+                <dd>{brand.dataSource}（{brand.verifiedAt}）</dd>
+              </div>
+            </dl>
+
+            <div class="editorial-box">
+              <h3>独立编辑说明</h3>
+              <p>{brand.editorialNotes}</p>
+            </div>
+
+            {BrandReviewContent && (
+              <div class="brand-review-prose prose">
+                <div class="brand-review-prose__meta">
+                  <span class="tag tag--clay">深度消费测评</span>
+                  <span class="tag tag--outline">有效正文约 {brandReviewWordCount.toLocaleString('zh-CN')} 字</span>
+                  <span class="tag tag--outline">核实日期：{brand.verifiedAt}</span>
+                </div>
+                <BrandReviewContent />
+              </div>
+            )}
+          </div>
+
+          <aside class="detail-side">
+            <div class="side-panel">
+              <h3>本品牌待核实清单</h3>
+              <ul>
+                {brand.verificationChecklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="side-panel">
+              <h3>延伸对比与其他品牌</h3>
+              <ul>
+                <li><a href="/brands/#brand-comparison">进入多品牌横向对比工具 →</a></li>
+                <li><a href="/#traffic-estimator">使用月度流量需求估算器 →</a></li>
+                {otherBrands.map((ob) => (
+                  <li><a href={`/brands/${ob.slug}/`}>查看「{ob.name}」品牌档案 →</a></li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+)}
+
+<style>
+  .brand-detail {
+    padding-block: 2rem 4rem;
+  }
+
+  .brand-detail__head {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 860px) {
+    .brand-detail__head {
+      grid-template-columns: 1.35fr 0.85fr;
+      align-items: start;
+    }
+  }
+
+  .brand-detail__head h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    margin-bottom: 0.75rem;
+  }
+
+  .brand-detail__summary {
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  .brand-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .brand-cta-box {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--clay);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .brand-cta-box__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--clay-dark);
+    margin: 0;
+  }
+
+  .brand-cta-box__note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .brand-detail__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 960px) {
+    .brand-detail__grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+    }
+  }
+
+  .detail-dl {
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .detail-dl dt {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .detail-dl dd {
+    margin: 0.2rem 0 0;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .editorial-box {
+    margin-top: 1.75rem;
+    background-color: var(--sage-light);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+  }
+
+  .editorial-box h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .editorial-box p {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  .brand-review-prose {
+    margin-top: 2.25rem;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+  }
+
+  .brand-review-prose__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .detail-side {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .side-panel {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .side-panel h3 {
+    font-size: 1.04rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .side-panel ul {
+    padding-left: 1.2rem;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+</style>

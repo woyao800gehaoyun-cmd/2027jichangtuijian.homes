@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#FBF8F1"/>
+  <rect x="20" y="20" width="760" height="500" rx="8" fill="#F4EFE5" stroke="#DDD4C8" stroke-width="1.5"/>
+  <text x="52" y="68" fill="#647A67" font-family="sans-serif" font-size="13" letter-spacing="3">EDITORIAL DIAGRAM · AI WORKFLOW PATH</text>
+  <text x="52" y="106" fill="#473B31" font-family="Georgia, serif" font-size="26" font-weight="700">AI 工具访问失败的六层拆解</text>
+
+  <!-- 6 structured editorial diagnostic layers -->
+  <g transform="translate(52, 140)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#B96D50"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">01 · 本地网络与 DNS 解析</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">Wi-Fi 抖动、校园网限制或 DNS 污染</text>
+  </g>
+  <g transform="translate(418, 140)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#647A67"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">02 · 客户端分流与规则</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">代理规则遗漏 API 域名或系统时间偏移</text>
+  </g>
+  <g transform="translate(52, 232)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#B96D50"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">03 · 中转与出口链路</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">长连接中断、晚高峰丢包或路由绕行</text>
+  </g>
+  <g transform="translate(418, 232)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#647A67"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">04 · 服务商地区可用性</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">不同 AI 平台对支持国家/地区名单不同</text>
+  </g>
+  <g transform="translate(52, 324)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#473B31"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">05 · 账号权限与风控状态</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">订阅状态、手机号验证与频繁切换触发验证</text>
+  </g>
+  <g transform="translate(418, 324)">
+    <rect width="330" height="72" rx="6" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect width="8" height="72" rx="3" fill="#473B31"/>
+    <text x="24" y="30" fill="#473B31" font-family="sans-serif" font-size="16" font-weight="700">06 · 平台自身政策与波动</text>
+    <text x="24" y="54" fill="#82776D" font-family="sans-serif" font-size="13">服务商高峰限流、模型维护或临时故障</text>
+  </g>
+
+  <line x1="52" y1="436" x2="748" y2="436" stroke="#DDD4C8" stroke-width="1.5"/>
+  <text x="52" y="472" fill="#82776D" font-family="sans-serif" font-size="13">提示：机场仅作用于网络传输层，无法改变 AI 平台的账号政策、地区名单或服务端故障。</text>
+</svg>

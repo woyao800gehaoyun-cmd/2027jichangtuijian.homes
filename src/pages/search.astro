@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const quickQueries = [
+  '2026-2027机场推荐',
+  'ChatGPT',
+  'Claude',
+  'Netflix',
+  '4K',
+  '远程办公',
+  '留学生',
+  '多设备',
+  '晚高峰',
+  '100GB',
+  '光年梯',
+  '丢包',
+];
+---
+
+<BaseLayout
+  title={`站内搜索｜${SITE.brandZh}`}
+  description="使用 Pagefind 检索本站全部文章、机场品牌档案、套餐资料、AI网络体验、流媒体、远程办公、流量规划与常见问题。"
+  canonicalPath="/search/"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '站内搜索', url: '/search/' },
+  ]}
+  pagefindIgnore={true}
+>
+  <section class="search-page">
+    <div class="container reading-container">
+      <nav aria-label="面包屑导航">
+        <ol class="breadcrumb">
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">站内搜索</li>
+        </ol>
+      </nav>
+
+      <span class="eyebrow">PAGEFIND FULL-TEXT SEARCH</span>
+      <h1>站内全文检索</h1>
+      <p class="search-lead">
+        支持搜索机场推荐、品牌档案、套餐资料、AI 工具、流媒体、远程办公、在线学习、网络体验知识、流量档位与 FAQ。
+      </p>
+
+      <div class="quick-tags" aria-label="热门检索词">
+        <span>快捷检索：</span>
+        {quickQueries.map((q) => (
+          <button type="button" class="quick-tag-btn" data-quick-query={q}>{q}</button>
+        ))}
+      </div>
+
+      <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+      <div id="pagefind-search" class="pagefind-shell"></div>
+      <p id="pagefind-fallback" class="disclosure-note" hidden>
+        提示：Pagefind 静态索引在运行 <code>npm run build</code> 后生成。若当前处于开发预览模式，请先执行构建再使用 <code>npm run preview</code> 验证完整全文搜索。
+      </p>
+    </div>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        if (window.PagefindUI) {
+          const ui = new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            showImages: false,
+            translations: {
+              placeholder: '输入关键词，如：2026-2027机场推荐、Claude、Netflix、100GB、晚高峰...',
+              zero_results: '未找到与“[SEARCH_TERM]”相关的文章或品牌资料，请尝试更简短的关键词。',
+              many_results: '共找到 [COUNT] 条相关结果（关键词：“[SEARCH_TERM]”）',
+              one_result: '共找到 1 条相关结果（关键词：“[SEARCH_TERM]”）',
+              clear_search: '清空',
+              load_more: '加载更多结果',
+            },
+          });
+
+          const params = new URLSearchParams(window.location.search);
+          const initialQ = params.get('q');
+          if (initialQ) {
+            ui.triggerSearch(initialQ);
+          }
+
+          document.querySelectorAll('[data-quick-query]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const q = btn.getAttribute('data-quick-query');
+              if (q) ui.triggerSearch(q);
+            });
+          });
+        }
+      };
+      script.onerror = () => {
+        const fb = document.getElementById('pagefind-fallback');
+        if (fb) fb.hidden = false;
+      };
+      document.body.appendChild(script);
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .search-page {
+    padding-block: 2.25rem 4.5rem;
+  }
+
+  .search-page h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    margin-bottom: 0.7rem;
+  }
+
+  .search-lead {
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .quick-tag-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background-color: var(--paper-light);
+    color: var(--ink-strong);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .quick-tag-btn:hover {
+    border-color: var(--clay);
+    background-color: var(--white);
+  }
+
+  .pagefind-shell {
+    --pagefind-ui-scale: 0.95;
+    --pagefind-ui-primary: #b96d50;
+    --pagefind-ui-text: #473b31;
+    --pagefind-ui-background: #ffffff;
+    --pagefind-ui-border: #ddd4c8;
+    --pagefind-ui-tag: #dce4d7;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 8px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+</style>

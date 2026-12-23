@@ -1,0 +1,1116 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ScenarioSelector from '../components/ScenarioSelector.astro';
+import TrafficEstimator from '../components/TrafficEstimator.astro';
+import ExperienceCards from '../components/ExperienceCards.astro';
+import BrandDirectory from '../components/BrandDirectory.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import { SITE, SECTIONS } from '../data/site';
+import { getAllBrands } from '../data/brands/index';
+
+const allArticles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const latestArticles = allArticles.slice(0, 8);
+const brands = getAllBrands();
+
+const homeFaqs = [
+  {
+    question: '为什么 2026-2027 机场推荐不能只看“测速排行榜”？',
+    answer:
+      '单次测速数字受测速节点、时段和本地运营商影响极大，并不能代表你在晚高峰使用 AI 工具、观看 4K 流媒体或参加跨境视频会议时的持续稳定性。按真实场景拆分延迟、抖动、丢包、地区可用性与月度流量，才更接近长期体验。',
+  },
+  {
+    question: '机场能否保证永久访问所有 AI 工具或解锁全部流媒体？',
+    answer:
+      '不能。AI 平台与流媒体服务商的地区名单、风控模型和版权授权都在动态变化。机场仅作用于网络传输层，访问结果同时取决于账号权限、平台政策、客户端分流配置以及本地网络环境。',
+  },
+  {
+    question: '为什么 2026-2027 综合推荐把光年梯排在第一、极连云排在第二？',
+    answer:
+      '站到消费者真正长期使用的角度，便宜几块钱从来不是决定性因素——用着稳不稳、晚高峰会不会卡、线路省不省心、遇到问题客服能不能及时处理，才决定你愿不愿意一直续费。光年梯和极连云在这四项综合体验上最稳健，且分别提供 89 元不限时/年付小包和 96 元首推年付套餐，试错门槛也很友好。',
+  },
+  {
+    question: '新手第一次选择机场套餐，建议直接买年付吗？',
+    answer:
+      '通常不建议。无论品牌口碑如何，不同城市与运营商（电信、联通、移动）在晚高峰的路由表现存在明显差异。更稳妥的方式是先用本站流量估算器评估月度用量，优先选择月付小额验证实际工作与娱乐时段的表现，再考虑长期续费。',
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026-2027机场推荐品牌资料名录',
+  itemListElement: brands.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    url: `${SITE.domain}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={SITE.homeTitle}
+  description={SITE.homeDescription}
+  canonicalPath="/"
+  jsonLd={[itemListSchema, faqSchema]}
+>
+  <!-- 第一屏：杂志封面式首屏 -->
+  <section class="hero-spread">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow hero-reveal">AIRPORT EXPERIENCE JOURNAL · ISSUE 2026–2027</span>
+        <h1 class="hero-title hero-reveal hero-reveal-delay-1">{SITE.homeH1}</h1>
+        <p class="hero-subtitle hero-reveal hero-reveal-delay-2">
+          从AI工具、流媒体、远程办公到日常网络使用，了解不同场景下的机场选择与网络体验。
+        </p>
+        <div class="hero-actions hero-reveal hero-reveal-delay-2">
+          <a href="#brand-recommendations" class="btn btn--primary">查看机场推荐</a>
+          <a href="#scenario-entrance" class="btn btn--secondary">探索使用场景</a>
+        </div>
+        <dl class="hero-facts hero-reveal hero-reveal-delay-2">
+          <div>
+            <dt>内容体系</dt>
+            <dd>{allArticles.length} 篇深度场景专题</dd>
+          </div>
+          <div>
+            <dt>品牌档案</dt>
+            <dd>{brands.length} 家动态建档品牌</dd>
+          </div>
+          <div>
+            <dt>核实口径</dt>
+            <dd>不虚构测速 · 透明披露</dd>
+          </div>
+        </dl>
+      </div>
+
+      <figure class="hero-media hero-reveal hero-reveal-delay-1">
+        <img
+          src="/images/hero-editorial.jpg"
+          alt="自然晨光下的木质书桌、笔记本电脑、陶瓷咖啡杯与记事本，象征专注平和的日常数字生活与网络体验"
+          width="1280"
+          height="720"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption>
+          <span>JOURNAL COVER · 01</span>
+          <span>回归真实日常场景：把网络选择从营销口号还原为可理解的体验要素。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 第二屏：场景分类入口（交互式场景需求选择器 + 内容推荐器） -->
+  <section class="section-block section-block--light reveal-on-scroll" id="scenario-entrance">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">02 · SCENARIO ENTRANCE</span>
+          <h2>按真实使用场景，快速定位你的网络需求</h2>
+          <p class="section-lead">
+            AI 工具、流媒体观影、远程办公、在线学习、多设备共用与日常轻度浏览对线路和流量的侧重点截然不同。点击下方场景标签，查看核心关注点与推荐专题。
+          </p>
+        </div>
+        <a href="/scenarios/" class="btn btn--ghost">查看全部场景索引 →</a>
+      </div>
+      <ScenarioSelector />
+    </div>
+  </section>
+
+  <!-- 第三屏：2026-2027机场推荐（编辑精选框架 + 动态品牌速览表） -->
+  <section class="section-block reveal-on-scroll" id="brand-recommendations">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">03 · 2026-2027 CURATED OVERVIEW</span>
+          <h2>2026-2027机场推荐：理性选型框架与品牌档案速览</h2>
+          <p class="section-lead">
+            本站拒绝黑盒打分与虚假榜单。我们从统一品牌数据库中读取 2026-2027 建档服务商，同时提供可验证的年度选型方法论。
+          </p>
+        </div>
+        <a href="/2026-2027/complete-guide/" class="btn btn--primary">阅读 2026-2027 完整指南 →</a>
+      </div>
+
+      <div class="annual-split">
+        <div class="annual-pillar-card">
+          <span class="tag tag--clay">年度核心支柱 · 约 8000+ 字</span>
+          <h3>2026-2027机场推荐完整指南</h3>
+          <p>
+            系统拆解 2026–2027 年选择机场时真正起决定作用的六大因素：场景匹配、晚高峰稳定性、流量规划、计费周期风险、多设备协议兼容与平台政策边界。
+          </p>
+          <ul class="editorial-bullet-list">
+            <li>区分“网络连接问题”与“第三方平台地区/账号限制”</li>
+            <li>用月付试错法验证本地宽带（电信/联通/移动）实际表现</li>
+            <li>理解套餐流量倍率、计费周期与隐藏成本</li>
+          </ul>
+          <div class="annual-pillar-card__links">
+            <a href="/2026-2027/complete-guide/" class="btn btn--secondary">阅读年度总指南</a>
+            <a href="/2026-2027/why-scenarios-beat-rankings/" class="btn btn--ghost">为什么场景指南优于排行榜 →</a>
+          </div>
+        </div>
+
+        <div class="annual-table-panel">
+          <div class="annual-table-panel__head">
+            <h3>2026-2027 综合推荐前五名速览（共收录 {brands.length} 家）</h3>
+            <a href="/brands/#brand-comparison">进入 11 家横向对比 →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>顺位与品牌</th>
+                  <th>主推 / 特色方案</th>
+                  <th>优惠码</th>
+                  <th>直达入口</th>
+                </tr>
+              </thead>
+              <tbody>
+                {brands.slice(0, 5).map((b) => (
+                  <tr>
+                    <td>
+                      <strong>#{b.rank} {b.name}</strong>
+                    </td>
+                    <td>{b.featuredPlanNote}</td>
+                    <td><code>{b.promoCode}</code></td>
+                    <td style="white-space: nowrap;">
+                      <a href={`/brands/${b.slug}/`}>看评测</a> ·{' '}
+                      <a href={b.registerUrl} target="_blank" rel="nofollow sponsored noopener">官网(推广)</a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="annual-table-note">
+            推广披露：以上“官网(推广)”为合作链接（已标注 <code>rel="nofollow sponsored noopener"</code>）。前五名按稳定性、线路、速度与客服处理效率综合排序，第 6–11 名随机展示。
+            <a href="#brand-archive">查看全部 {brands.length} 家品牌档案 ↓</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四屏：AI网络体验（非对称图表 + 编号编辑目录） -->
+  <section class="section-block section-block--light reveal-on-scroll" id="ai-experience">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">04 · AI NETWORK EXPERIENCE</span>
+          <h2>AI网络体验：ChatGPT、Claude、Gemini 与 Codex</h2>
+          <p class="section-lead">
+            使用 AI 对话与编程工具遇到报错或断流时，先别急着频繁换节点。先分清是链路抖动、客户端分流、服务商地区名单还是账号风控。
+          </p>
+        </div>
+        <a href="/ai-experience/" class="btn btn--ghost">进入 AI 体验专栏 →</a>
+      </div>
+
+      <div class="ai-asymmetric">
+        <figure class="editorial-diagram">
+          <img
+            src="/images/diagram-ai-layers.svg"
+            alt="AI工具访问失败的六层拆解示意图：本地网络DNS、客户端分流、中转出口链路、服务商地区可用性、账号权限风控与平台自身波动"
+            width="800"
+            height="540"
+            loading="lazy"
+          />
+        </figure>
+
+        <ol class="numbered-index">
+          <li>
+            <span class="index-num">01</span>
+            <div>
+              <h3><a href="/ai-experience/ai-airport-scenarios/">AI 机场使用场景指南（核心支柱）</a></h3>
+              <p>从日常问答到长上下文编程与图像生成，完整梳理 AI 工作流对长连接和出口一致性的要求。</p>
+            </div>
+          </li>
+          <li>
+            <span class="index-num">02</span>
+            <div>
+              <h3><a href="/ai-experience/chatgpt-network-guide/">ChatGPT 网络使用指南</a></h3>
+              <p>拆解网页端、App 与 API 常见连接异常、人机验证触发原因及稳定会话习惯。</p>
+            </div>
+          </li>
+          <li>
+            <span class="index-num">03</span>
+            <div>
+              <h3><a href="/ai-experience/claude-network-guide/">Claude 网络使用指南</a></h3>
+              <p>理解 Anthropic 严格的地区与风控边界，避免因频繁切换地区导致的账号受限风险。</p>
+            </div>
+          </li>
+          <li>
+            <span class="index-num">04</span>
+            <div>
+              <h3><a href="/ai-experience/gemini-network-guide/">Gemini 网络使用指南</a></h3>
+              <p>解析 Google 账号区域关联、Workspace 权限与网络出口地区之间的对应关系。</p>
+            </div>
+          </li>
+          <li>
+            <span class="index-num">05</span>
+            <div>
+              <h3><a href="/ai-experience/codex-network-guide/">Codex 与 AI 编程网络使用指南</a></h3>
+              <p>面向终端代理、IDE 插件与 API 并发调用的稳定连接与分流思路。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五屏：流媒体使用指南（鼠尾草底色杂志专题 + 码率信息图） -->
+  <section class="section-block section-block--sage reveal-on-scroll" id="streaming-guide">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">05 · STREAMING GUIDE</span>
+          <h2>流媒体使用指南：画质、缓冲与版权地区常识</h2>
+          <p class="section-lead">
+            观看 Netflix、YouTube 4K、Disney+ 与 TikTok 时，流畅与否往往取决于晚高峰持续吞吐、CDN 路由与丢包率，而非单次测速峰值。
+          </p>
+        </div>
+        <a href="/streaming/" class="btn btn--secondary">进入流媒体专栏 →</a>
+      </div>
+
+      <div class="streaming-layout">
+        <div class="streaming-cards-stack">
+          <a href="/streaming/streaming-experience-guide/" class="stream-feature-row">
+            <span class="tag tag--clay">核心支柱</span>
+            <h3>流媒体网络体验完整指南</h3>
+            <p>梳理不同视频平台的带宽基线、晚高峰拥塞规律与合理流量档位选择。</p>
+          </a>
+          <a href="/streaming/netflix-buffering-causes/" class="stream-feature-row">
+            <span class="tag">排错深度</span>
+            <h3>Netflix 播放卡顿与画质降级原因</h3>
+            <p>区分浏览器 DRM 限制、CDN 绕路、本地 Wi-Fi 干扰与出口丢包。</p>
+          </a>
+          <a href="/streaming/youtube-quality-and-speed/" class="stream-feature-row">
+            <span class="tag">画质带宽</span>
+            <h3>YouTube 1080p / 4K 视频画质与网络速度</h3>
+            <p>讲清 60fps 与 HDR 码率对持续吞吐和每月流量的真实影响。</p>
+          </a>
+          <a href="/streaming/streaming-region-restrictions/" class="stream-feature-row">
+            <span class="tag">版权常识</span>
+            <h3>流媒体地区限制与片库差异知识</h3>
+            <p>客观说明版权区域划分机制，不虚构“永久全解锁”承诺。</p>
+          </a>
+        </div>
+
+        <figure class="editorial-diagram">
+          <img
+            src="/images/diagram-streaming-bitrate.svg"
+            alt="不同视频画质480p、720p、1080p与4K每小时流量消耗参考柱状图"
+            width="800"
+            height="460"
+            loading="lazy"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第六屏：远程办公和在线学习（双栏对照编辑版式） -->
+  <section class="section-block section-block--light reveal-on-scroll" id="work-and-learning">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">06 · REMOTE WORK & ONLINE LEARNING</span>
+          <h2>远程办公与在线学习：把稳定性放在第一位</h2>
+          <p class="section-lead">
+            会议掉线、远程桌面延迟、学术文献打不开或视频网课缓冲，往往比娱乐观影更直接影响效率。
+          </p>
+        </div>
+      </div>
+
+      <div class="dual-editorial">
+        <div class="dual-col dual-col--work">
+          <span class="eyebrow">REMOTE WORK · 远程办公</span>
+          <h3>跨境协作、视频会议与云端办公</h3>
+          <p>
+            视频会议与远程桌面最怕的不是带宽略低，而是毫秒级的网络抖动（Jitter）与上行丢包。合理配置分流规则并保留备用线路，是远程团队的基本功。
+          </p>
+          <ul class="dual-links">
+            <li><a href="/remote-work/remote-work-network-requirements/">远程办公网络要求完整指南 →</a></li>
+            <li><a href="/remote-work/online-meetings-and-collaboration/">在线会议与远程协作网络环境 →</a></li>
+            <li><a href="/remote-work/remote-desktop-and-cloud-sync/">远程桌面连接与云盘文件同步 →</a></li>
+            <li><a href="/faq/is-airport-suitable-for-remote-work/">问答：机场适合长期远程办公吗？ →</a></li>
+          </ul>
+          <a href="/remote-work/" class="btn btn--secondary">进入远程办公专栏</a>
+        </div>
+
+        <div class="dual-col dual-col--study">
+          <span class="eyebrow">ONLINE LEARNING · 在线学习</span>
+          <h3>留学生学术检索、海外课程与预算平衡</h3>
+          <p>
+            海外公开课、文献数据库与校园网环境有其独特约束。学生群体无需盲目追求昂贵大流量套餐，清晰评估每月课程视频小时数与多终端需求更重要。
+          </p>
+          <ul class="dual-links">
+            <li><a href="/online-learning/overseas-students-network-needs/">留学生网络使用需求深度指南 →</a></li>
+            <li><a href="/online-learning/online-course-buffering-and-devices/">在线课程缓冲与校园网连接排查 →</a></li>
+            <li><a href="/online-learning/student-budget-and-study-setup/">学生预算规划与跨设备学习方案 →</a></li>
+            <li><a href="/traffic-guide/is-50gb-100gb-enough/">参考：50GB 与 100GB 够学习用吗？ →</a></li>
+          </ul>
+          <a href="/online-learning/" class="btn btn--sage">进入在线学习专栏</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第七屏：网络体验知识（交互式网络体验知识卡 + 指标图解） -->
+  <section class="section-block reveal-on-scroll" id="network-knowledge">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">07 · NETWORK LITERACY</span>
+          <h2>网络体验知识：看懂延迟、丢包、抖动、缓冲与 DNS</h2>
+          <p class="section-lead">
+            掌握这六个基础概念，你就能自己判断卡顿出在本地宽带、客户端分流还是远端出口，不再被营销术语牵着走。
+          </p>
+        </div>
+        <a href="/network-experience/" class="btn btn--ghost">进入网络知识库 →</a>
+      </div>
+
+      <ExperienceCards />
+
+      <div class="metrics-strip">
+        <figure class="editorial-diagram">
+          <img
+            src="/images/diagram-network-metrics.svg"
+            alt="延迟、抖动与丢包如何共同影响日常网络体验的科普示意图"
+            width="800"
+            height="420"
+            loading="lazy"
+          />
+        </figure>
+        <div class="metrics-reading">
+          <h3>推荐先读这四篇网络基础专题</h3>
+          <ul>
+            <li><a href="/network-experience/latency-vs-packet-loss/">网络延迟与丢包区别：为什么低延迟有时也会卡顿？</a></li>
+            <li><a href="/network-experience/evening-peak-congestion/">晚高峰网络体验分析：20:00–23:00 拥塞从何而来？</a></li>
+            <li><a href="/network-experience/node-region-selection/">机场节点地区选择：日、港、新、美、欧该如何匹配场景？</a></li>
+            <li><a href="/network-experience/understanding-airport-routes/">机场线路信息如何理解：直连、中转与专线宣传的客观解读</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第八屏：多设备使用场景（四维矩阵条带） -->
+  <section class="section-block section-block--light reveal-on-scroll" id="multi-device-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">08 · MULTI-DEVICE ECOSYSTEM</span>
+          <h2>多设备使用场景：手机、电脑、平板与家庭网络</h2>
+          <p class="section-lead">
+            当一个人同时使用 3–5 台设备，或家庭成员共用一个订阅时，并发限制、跨系统协议兼容与后台同步耗流会成为核心痛点。
+          </p>
+        </div>
+        <a href="/multi-device/" class="btn btn--ghost">进入多设备专栏 →</a>
+      </div>
+
+      <div class="device-matrix">
+        <div class="device-cell">
+          <span class="device-num">A</span>
+          <h3>手机与笔记本日常共用</h3>
+          <p>通勤用手机刷资讯与 AI 助手，回到书桌用电脑办公与观影。重点在于统一订阅源更新与一致的分流策略。</p>
+          <a href="/multi-device/multi-device-network-guide/">多设备网络使用指南 →</a>
+        </div>
+        <div class="device-cell">
+          <span class="device-num">B</span>
+          <h3>并发连接与 IP 限制条款</h3>
+          <p>区分“不限设备数”与“同时在线 IP 数限制”，避免在公司 Wi-Fi 与手机蜂窝同时在线时触发账号异常。</p>
+          <a href="/multi-device/home-and-device-compatibility/">设备兼容与家庭管理 →</a>
+        </div>
+        <div class="device-cell">
+          <span class="device-num">C</span>
+          <h3>后台云同步与流量分配</h3>
+          <p>照片备份、系统更新与网盘同步往往在后台悄悄吃掉几十 GB 流量，合理分流可节省大量月度配额。</p>
+          <a href="/multi-device/traffic-allocation-across-devices/">多设备流量怎么分配 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第九屏：套餐流量使用指南（交互式流量需求估算器） -->
+  <section class="section-block reveal-on-scroll" id="traffic-guide-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">09 · TRAFFIC PLANNING TOOL</span>
+          <h2>套餐流量使用指南：算清你每月到底需要多少 GB</h2>
+          <p class="section-lead">
+            50GB、100GB、200GB、500GB 还是 1TB？用下方估算器根据你的真实画质和时长得出参考区间，避免买小不够用或买大长期浪费。
+          </p>
+        </div>
+        <a href="/traffic-guide/" class="btn btn--ghost">进入流量指南专栏 →</a>
+      </div>
+
+      <TrafficEstimator />
+
+      <div class="tier-links-bar">
+        <a href="/traffic-guide/is-50gb-100gb-enough/">50GB / 100GB 够用吗？</a>
+        <a href="/traffic-guide/is-150gb-200gb-300gb-enough/">150GB / 200GB / 300GB 怎么选？</a>
+        <a href="/traffic-guide/is-500gb-1tb-enough/">500GB / 1TB 适合哪些重度用户？</a>
+        <a href="/traffic-guide/video-quality-data-usage/">不同视频画质流量消耗详解</a>
+        <a href="/traffic-guide/ai-and-remote-work-data-usage/">AI 与远程办公流量估算</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第十屏：品牌资料库（完整动态数据库目录） -->
+  <section class="section-block section-block--light reveal-on-scroll" id="brand-archive">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">10 · DYNAMIC BRAND ARCHIVE</span>
+          <h2>机场品牌资料库（共 {brands.length} 家动态收录）</h2>
+          <p class="section-lead">
+            所有品牌卡片均由统一数据库渲染，支持随时扩展新品牌。未核实的套餐、线路、优惠码与注册链接均如实标注“待核实”。
+          </p>
+        </div>
+        <a href="/brands/" class="btn btn--primary">前往品牌资料库与对比工具 →</a>
+      </div>
+
+      <BrandDirectory />
+    </div>
+  </section>
+
+  <!-- 第十一屏：最新专题文章（杂志目录列表式） -->
+  <section class="section-block reveal-on-scroll" id="latest-articles">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">11 · EDITORIAL JOURNAL INDEX</span>
+          <h2>最新专题文章与深度指南</h2>
+          <p class="section-lead">
+            本站首轮已上线 {allArticles.length} 篇独立专题文章，每篇均采用 Answer First 结构并附带资料来源与核实日期。
+          </p>
+        </div>
+        <a href="/search/" class="btn btn--secondary">通过 Pagefind 搜索全站 →</a>
+      </div>
+
+      <div class="editorial-feed">
+        {latestArticles.map((entry) => {
+          const sec = SECTIONS[entry.data.section];
+          return (
+            <article class="feed-row">
+              <div class="feed-row__meta">
+                <span class="tag">{sec?.name ?? entry.data.section}</span>
+                <span class="feed-date">{entry.data.verifiedAt}</span>
+              </div>
+              <div class="feed-row__body">
+                <h3>
+                  <a href={`/${entry.data.section}/${entry.data.slug}/`}>{entry.data.title}</a>
+                </h3>
+                <p>{entry.data.answerFirst}</p>
+              </div>
+              <a href={`/${entry.data.section}/${entry.data.slug}/`} class="feed-row__link" aria-label={`阅读 ${entry.data.title}`}>
+                阅读 →
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第十二屏：常见问题和编辑原则 -->
+  <section class="section-block section-block--light reveal-on-scroll" id="faq-editorial">
+    <div class="container">
+      <div class="faq-editorial-grid">
+        <div>
+          <span class="eyebrow">12 · FAQ & TRANSPARENCY</span>
+          <h2 class="faq-section-title">常见问题解答</h2>
+          <FAQAccordion items={homeFaqs} />
+          <div style="margin-top: 1.25rem;">
+            <a href="/faq/" class="btn btn--ghost">查看全部常见问题与排查专栏 →</a>
+          </div>
+        </div>
+
+        <aside class="manifesto-box">
+          <span class="eyebrow">EDITORIAL PRINCIPLES</span>
+          <h3>我们的编辑原则与真实性边界</h3>
+          <ol>
+            <li><strong>场景优先于榜单：</strong>先讲清你的设备、宽带与用途，再谈选择维度，不以主观排名误导决策。</li>
+            <li><strong>六层归因不甩锅：</strong>在 AI、流媒体与远程办公文章中严格区分网络链路、地区名单、账号权限、平台政策、设备兼容与客户端配置。</li>
+            <li><strong>绝不虚构数据：</strong>不伪造真人测评、不编造测速图、不补造未公开的节点数、IP 类型或价格；未核实项一律标注“待核实”。</li>
+            <li><strong>推广关系透明披露：</strong>任何商业合作链接统一标注 <code>rel="nofollow sponsored noopener"</code>，并与编辑评价清晰区隔。</li>
+          </ol>
+          <a href="/faq/editorial-and-disclosure-policy/" class="btn btn--secondary">阅读完整编辑与商业披露说明</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Screen 1: Hero Spread */
+  .hero-spread {
+    padding-block: clamp(2.5rem, 5.5vw, 4.75rem);
+    background: linear-gradient(180deg, var(--paper-light) 0%, var(--paper) 100%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4.5vw, 3.5rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+
+  .hero-title {
+    font-size: clamp(2.25rem, 5.2vw, 3.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    margin-bottom: 1.1rem;
+    color: var(--ink-strong);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1.04rem, 1.6vw, 1.22rem);
+    color: var(--muted);
+    max-width: 44ch;
+    margin-bottom: 1.75rem;
+    line-height: 1.75;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-bottom: 2.15rem;
+  }
+
+  .hero-facts {
+    margin: 0;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 1rem;
+  }
+
+  .hero-facts dt {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    color: var(--sage);
+    font-weight: 600;
+  }
+
+  .hero-facts dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .hero-media {
+    margin: 0;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .hero-media img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  .hero-media figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 0.35rem 0.2rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .hero-media figcaption span:first-child {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--clay-dark);
+    font-weight: 600;
+  }
+
+  /* Screen 3: Annual split */
+  .annual-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .annual-split {
+      grid-template-columns: 0.95fr 1.25fr;
+    }
+  }
+
+  .annual-pillar-card {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--clay);
+    border-radius: var(--radius-md);
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+
+  .annual-pillar-card h3 {
+    font-size: 1.5rem;
+    margin: 0.85rem 0 0.75rem;
+  }
+
+  .editorial-bullet-list {
+    padding-left: 1.25rem;
+    margin: 1rem 0 1.4rem;
+    color: var(--ink-strong);
+    font-size: 0.94rem;
+  }
+
+  .editorial-bullet-list li {
+    margin-bottom: 0.45rem;
+  }
+
+  .annual-pillar-card__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .annual-table-panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .annual-table-panel__head h3 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+
+  .annual-table-note {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    margin-bottom: 0;
+  }
+
+  /* Screen 4: AI Asymmetric */
+  .ai-asymmetric {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .ai-asymmetric {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+
+  .editorial-diagram {
+    margin: 0;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.75rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .editorial-diagram img {
+    width: 100%;
+    border-radius: var(--radius-sm);
+  }
+
+  .numbered-index {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .numbered-index li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0.85rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .numbered-index li:first-child {
+    padding-top: 0;
+  }
+
+  .index-num {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--clay);
+    line-height: 1.2;
+  }
+
+  .numbered-index h3 {
+    font-size: 1.08rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .numbered-index p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Screen 5: Streaming */
+  .streaming-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .streaming-layout {
+      grid-template-columns: 1fr 1.15fr;
+    }
+  }
+
+  .streaming-cards-stack {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .stream-feature-row {
+    display: block;
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.25rem;
+    color: var(--ink);
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .stream-feature-row:hover {
+    transform: translateX(4px);
+    border-color: var(--clay);
+    box-shadow: var(--shadow-soft);
+    color: var(--ink);
+  }
+
+  .stream-feature-row h3 {
+    font-size: 1.1rem;
+    margin: 0.5rem 0 0.3rem;
+  }
+
+  .stream-feature-row p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  /* Screen 6: Dual Editorial */
+  .dual-editorial {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 860px) {
+    .dual-editorial {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .dual-col {
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 3.2vw, 2.25rem);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .dual-col--work {
+    background-color: var(--paper);
+    border-top: 4px solid var(--ink-strong);
+  }
+
+  .dual-col--study {
+    background-color: var(--white);
+    border-top: 4px solid var(--sage);
+  }
+
+  .dual-col h3 {
+    font-size: 1.45rem;
+    margin: 0;
+  }
+
+  .dual-links {
+    list-style: none;
+    padding: 0.75rem 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    gap: 0.55rem;
+    flex-grow: 1;
+  }
+
+  .dual-links a {
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+
+  /* Screen 7: Metrics strip */
+  .metrics-strip {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .metrics-strip {
+      grid-template-columns: 1.15fr 1fr;
+    }
+  }
+
+  .metrics-reading {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+  }
+
+  .metrics-reading h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .metrics-reading ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .metrics-reading a {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  /* Screen 8: Multi-device matrix */
+  .device-matrix {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: var(--white);
+  }
+
+  @media (min-width: 860px) {
+    .device-matrix {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .device-cell {
+    padding: clamp(1.35rem, 3vw, 2rem);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 860px) {
+    .device-cell {
+      border-bottom: none;
+      border-right: 1px solid var(--border);
+    }
+    .device-cell:last-child {
+      border-right: none;
+    }
+  }
+
+  .device-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: var(--clay-soft);
+    color: var(--clay-dark);
+    font-family: var(--font-display);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .device-cell h3 {
+    font-size: 1.18rem;
+    margin: 0;
+  }
+
+  .device-cell p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .device-cell a {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  /* Screen 9: Tier links bar */
+  .tier-links-bar {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .tier-links-bar a {
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .tier-links-bar a:hover {
+    border-color: var(--clay);
+    color: var(--clay-dark);
+  }
+
+  /* Screen 11: Editorial feed */
+  .editorial-feed {
+    border-top: 2px solid var(--ink-strong);
+  }
+
+  .feed-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  @media (min-width: 820px) {
+    .feed-row {
+      grid-template-columns: 185px minmax(0, 1fr) 80px;
+      gap: 1.5rem;
+    }
+  }
+
+  .feed-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .feed-date {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .feed-row__body h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .feed-row__body p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .feed-row__link {
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  /* Screen 12: FAQ & Manifesto */
+  .faq-editorial-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .faq-editorial-grid {
+      grid-template-columns: 1.2fr 0.85fr;
+    }
+  }
+
+  .faq-section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .manifesto-box {
+    background-color: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+
+  .manifesto-box h3 {
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+  }
+
+  .manifesto-box ol {
+    padding-left: 1.25rem;
+    margin: 0 0 1.4rem;
+    display: grid;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .manifesto-box code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background-color: var(--white);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+</style>

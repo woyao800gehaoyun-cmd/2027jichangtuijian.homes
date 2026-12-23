@@ -1,0 +1,107 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialArticle from '../../components/EditorialArticle.astro';
+import { SECTIONS, SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles
+    .filter((entry) => entry.data.section !== 'brands')
+    .map((entry) => ({
+      params: { section: entry.data.section, slug: entry.data.slug },
+      props: { entry },
+    }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const allArticles = await getCollection('articles');
+
+const relatedArticles = allArticles
+  .filter(
+    (a) =>
+      a.data.slug !== entry.data.slug &&
+      (entry.data.relatedSlugs.includes(a.data.slug) || a.data.section === entry.data.section)
+  )
+  .slice(0, 3)
+  .map((a) => ({
+    title: a.data.title,
+    description: a.data.description,
+    section: a.data.section,
+    slug: a.data.slug,
+    articleType: a.data.articleType,
+  }));
+
+const rawBody = entry.body ?? '';
+const cleanText = rawBody
+  .replace(/```[\s\S]*?```/g, '')
+  .replace(/\|.*\|/g, '')
+  .replace(/[#>*`_\-\[\]\(\)]/g, '')
+  .replace(/\s+/g, '');
+const wordCount = cleanText.length;
+
+const secMeta = SECTIONS[entry.data.section];
+const pageUrl = `/${entry.data.section}/${entry.data.slug}/`;
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  inLanguage: 'zh-CN',
+  dateModified: entry.data.verifiedAt,
+  datePublished: entry.data.verifiedAt,
+  mainEntityOfPage: `${SITE.domain}${pageUrl}`,
+  publisher: {
+    '@type': 'Organization',
+    name: `${SITE.brandZh}｜${SITE.brandEn}`,
+    url: `${SITE.domain}/`,
+  },
+};
+
+const faqSchema =
+  entry.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entry.data.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.answer,
+          },
+        })),
+      }
+    : null;
+---
+
+<BaseLayout
+  title={`${entry.data.title}｜${SITE.brandZh}`}
+  description={entry.data.description}
+  canonicalPath={pageUrl}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: secMeta?.name ?? entry.data.section, url: secMeta?.path ?? '/' },
+    { name: entry.data.title, url: pageUrl },
+  ]}
+  jsonLd={[articleSchema, ...(faqSchema ? [faqSchema] : [])]}
+>
+  <EditorialArticle
+    title={entry.data.title}
+    description={entry.data.description}
+    section={entry.data.section}
+    articleType={entry.data.articleType}
+    primaryKeyword={entry.data.primaryKeyword}
+    answerFirst={entry.data.answerFirst}
+    verifiedAt={entry.data.verifiedAt}
+    sources={entry.data.sources}
+    faqs={entry.data.faqs}
+    relatedArticles={relatedArticles}
+    wordCount={wordCount}
+  >
+    <Content />
+  </EditorialArticle>
+</BaseLayout>

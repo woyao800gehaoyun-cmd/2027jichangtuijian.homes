@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <rect width="800" height="460" fill="#FBF8F1"/>
+  <rect x="18" y="18" width="764" height="424" rx="8" fill="#F4EFE5" stroke="#DDD4C8" stroke-width="1.5"/>
+  <text x="48" y="64" fill="#647A67" font-family="sans-serif" font-size="13" letter-spacing="3">TRAFFIC REFERENCE · STREAMING BITRATE</text>
+  <text x="48" y="100" fill="#473B31" font-family="Georgia, serif" font-size="25" font-weight="700">不同视频画质的常见带宽与每小时流量参考</text>
+
+  <!-- Bar chart rows -->
+  <g transform="translate(48, 140)">
+    <text x="0" y="20" fill="#473B31" font-family="sans-serif" font-size="15" font-weight="600">480p 标清</text>
+    <rect x="150" y="4" width="520" height="24" rx="12" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect x="150" y="4" width="52" height="24" rx="12" fill="#DCE4D7"/>
+    <text x="688" y="20" text-anchor="end" fill="#82776D" font-family="sans-serif" font-size="13">约 0.5–0.7 GB/小时</text>
+
+    <text x="0" y="78" fill="#473B31" font-family="sans-serif" font-size="15" font-weight="600">720p 高清</text>
+    <rect x="150" y="62" width="520" height="24" rx="12" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect x="150" y="62" width="110" height="24" rx="12" fill="#647A67"/>
+    <text x="688" y="78" text-anchor="end" fill="#82776D" font-family="sans-serif" font-size="13">约 1.0–1.5 GB/小时</text>
+
+    <text x="0" y="136" fill="#473B31" font-family="sans-serif" font-size="15" font-weight="600">1080p 全高清</text>
+    <rect x="150" y="120" width="520" height="24" rx="12" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect x="150" y="120" width="215" height="24" rx="12" fill="#B96D50" fill-opacity="0.78"/>
+    <text x="688" y="136" text-anchor="end" fill="#82776D" font-family="sans-serif" font-size="13">约 2.0–3.0 GB/小时</text>
+
+    <text x="0" y="194" fill="#473B31" font-family="sans-serif" font-size="15" font-weight="600">4K UHD</text>
+    <rect x="150" y="178" width="520" height="24" rx="12" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <rect x="150" y="178" width="440" height="24" rx="12" fill="#B96D50"/>
+    <text x="688" y="194" text-anchor="end" fill="#473B31" font-family="sans-serif" font-size="13" font-weight="600">约 5.5–7.5 GB/小时</text>
+  </g>
+
+  <line x1="48" y1="382" x2="752" y2="382" stroke="#DDD4C8" stroke-width="1.5"/>
+  <text x="48" y="414" fill="#82776D" font-family="sans-serif" font-size="13">说明：以上为基于常见 H.264 / VP9 / AV1 编码码率的估算参考区间，不同平台与 HDR 码率存在差异。</text>
+</svg>

@@ -1,0 +1,355 @@
+---
+export interface ScenarioGuideItem {
+  id: string;
+  label: string;
+  en: string;
+  summary: string;
+  focusMetrics: string[];
+  boundaryNote: string;
+  recommendedLinks: { title: string; href: string; tag: string }[];
+  sectionHref: string;
+}
+
+const SCENARIOS: ScenarioGuideItem[] = [
+  {
+    id: 'ai',
+    label: 'AI 工具使用',
+    en: 'AI WORKFLOW',
+    summary: '适用于日常使用 ChatGPT、Claude、Gemini、Codex 与 AI 图像生成等工作流。核心诉求不是极致峰值带宽，而是长连接不中断、出口地区符合目标服务可用名单，以及减少频繁跨区切换带来的风控验证。',
+    focusMetrics: ['长连接低丢包（避免流式输出中断）', '相对固定的出口地区', '正确配置客户端分流与系统时间'],
+    boundaryNote: '提示：AI 平台是否可用同时受平台地区政策、账号权限与风控状态影响，机场仅作用于网络传输层，无法替代账号合规性。',
+    recommendedLinks: [
+      { title: 'AI 机场使用场景指南', href: '/ai-experience/ai-airport-scenarios/', tag: '核心支柱' },
+      { title: 'ChatGPT 网络使用指南', href: '/ai-experience/chatgpt-network-guide/', tag: '深度指南' },
+      { title: 'Claude 网络使用指南', href: '/ai-experience/claude-network-guide/', tag: '深度指南' },
+      { title: 'AI 工具网络问题排查', href: '/ai-experience/ai-network-troubleshooting/', tag: '排错' },
+    ],
+    sectionHref: '/ai-experience/',
+  },
+  {
+    id: 'streaming',
+    label: '流媒体观影',
+    en: 'STREAMING',
+    summary: '适用于观看 YouTube、Netflix、Disney+ 与 TikTok 等视频平台。1080p 与 4K 视频更依赖持续吞吐带宽、晚高峰路由稳定以及合理的月度流量规划。',
+    focusMetrics: ['晚高峰持续吞吐能力', '低丢包以减少缓冲转圈', '按画质匹配 200GB–1TB 流量档位'],
+    boundaryNote: '提示：流媒体片库受版权地区限制与平台动态识别政策制约，任何服务商均无法永久承诺所有片库解锁。',
+    recommendedLinks: [
+      { title: '流媒体网络体验指南', href: '/streaming/streaming-experience-guide/', tag: '核心支柱' },
+      { title: 'Netflix 播放卡顿原因分析', href: '/streaming/netflix-buffering-causes/', tag: '深度指南' },
+      { title: 'YouTube 视频画质与网络速度', href: '/streaming/youtube-quality-and-speed/', tag: '深度指南' },
+      { title: '流媒体地区限制知识', href: '/streaming/streaming-region-restrictions/', tag: '科普' },
+    ],
+    sectionHref: '/streaming/',
+  },
+  {
+    id: 'remote-work',
+    label: '远程办公',
+    en: 'REMOTE WORK',
+    summary: '适用于跨境团队语音视频会议、云端文档协作、Git 代码仓库拉取与远程桌面。对网络抖动（Jitter）与上行稳定性最为敏感，其次才是纯下载速率。',
+    focusMetrics: ['极低抖动与低丢包（保障语音清晰）', '稳定的上行与双向传输', '备用线路与客户端快速切换策略'],
+    boundaryNote: '提示：远程办公前应同时核对公司 IT 安全合规要求、VPN/代理共存规则与本地企业网络策略。',
+    recommendedLinks: [
+      { title: '远程办公网络要求详解', href: '/remote-work/remote-work-network-requirements/', tag: '核心支柱' },
+      { title: '在线会议与远程协作网络环境', href: '/remote-work/online-meetings-and-collaboration/', tag: '深度指南' },
+      { title: '远程桌面与云盘文件同步指南', href: '/remote-work/remote-desktop-and-cloud-sync/', tag: '深度指南' },
+      { title: '机场适合远程办公吗？', href: '/faq/is-airport-suitable-for-remote-work/', tag: '问答' },
+    ],
+    sectionHref: '/remote-work/',
+  },
+  {
+    id: 'learning',
+    label: '在线学习',
+    en: 'ONLINE LEARNING',
+    summary: '适用于留学生查阅学术数据库、观看海外大学公开课与跨设备记笔记。通常更关注预算可控、手机/平板/电脑多端同步便利与视频课程不卡顿。',
+    focusMetrics: ['50GB–200GB 合理预算档位', '学术站点与网课平台稳定打开', '手机平板电脑跨设备订阅同步'],
+    boundaryNote: '提示：高校校园网与图书馆网络常对特定端口或协议存在策略限制，连接异常时应先区分校园网限制与线路问题。',
+    recommendedLinks: [
+      { title: '留学生网络使用需求分析', href: '/online-learning/overseas-students-network-needs/', tag: '深度指南' },
+      { title: '在线课程缓冲与连接问题排查', href: '/online-learning/online-course-buffering-and-devices/', tag: '深度指南' },
+      { title: '学生预算与跨设备学习配置', href: '/online-learning/student-budget-and-study-setup/', tag: '问答' },
+      { title: '50GB 与 100GB 机场够用吗？', href: '/traffic-guide/is-50gb-100gb-enough/', tag: '流量' },
+    ],
+    sectionHref: '/online-learning/',
+  },
+  {
+    id: 'multi-device',
+    label: '多设备共用',
+    en: 'MULTI-DEVICE',
+    summary: '适用于同时在手机、笔记本、平板甚至家庭路由器使用网络服务的场景。核心在于核清服务商的并发设备/IP 政策、不同系统客户端兼容性与流量分配。',
+    focusMetrics: ['确认同时在线设备与 IP 限制条款', 'iOS / Android / macOS / Windows 兼容', '开启合理分流避免国内流量误耗配额'],
+    boundaryNote: '提示：多设备共用时，后台云相册同步与系统更新最容易在不知情时消耗大量流量，建议合理设置分流规则。',
+    recommendedLinks: [
+      { title: '多设备网络使用指南', href: '/multi-device/multi-device-network-guide/', tag: '深度指南' },
+      { title: '家庭多设备与客户端兼容管理', href: '/multi-device/home-and-device-compatibility/', tag: '深度指南' },
+      { title: '多设备场景机场流量怎么分配', href: '/multi-device/traffic-allocation-across-devices/', tag: '问答' },
+    ],
+    sectionHref: '/multi-device/',
+  },
+  {
+    id: 'daily',
+    label: '日常轻度使用',
+    en: 'DAILY ROUTINE',
+    summary: '适用于日常资讯检索、邮件收发、社交媒体浏览与偶尔看短视频。不需要盲目追高价大流量包，更看重省心、稳定、按月灵活验证。',
+    focusMetrics: ['网页首屏响应快（合理延迟与 DNS）', '50GB–150GB 轻中度月流量即可覆盖', '按月验证后再决定是否长期续费'],
+    boundaryNote: '提示：日常体验受本地运营商（电信/联通/移动）与晚高峰拥塞影响显著，同一服务在不同家庭宽带下表现可能不同。',
+    recommendedLinks: [
+      { title: '日常使用机场推荐与轻度指南', href: '/daily-guide/daily-browsing-guide/', tag: '深度指南' },
+      { title: '长期稳定机场如何理性评估', href: '/daily-guide/long-term-airport-stability/', tag: '深度指南' },
+      { title: '日常机场流量怎么规划', href: '/traffic-guide/daily-traffic-planning/', tag: '核心支柱' },
+      { title: '月付机场和年付机场怎么选', href: '/daily-guide/monthly-vs-annual-billing/', tag: '问答' },
+    ],
+    sectionHref: '/daily-guide/',
+  },
+];
+---
+
+<div class="scenario-tool" id="scenario-selector" data-scenario-tool>
+  <div class="scenario-tabs" role="tablist" aria-label="选择你的主要使用场景">
+    {SCENARIOS.map((sc, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${sc.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        aria-controls={`panel-${sc.id}`}
+        class:list={['scenario-tab', { 'is-active': idx === 0 }]}
+        data-scenario-btn={sc.id}
+      >
+        <span class="scenario-tab__en">{sc.en}</span>
+        <span class="scenario-tab__zh">{sc.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="scenario-panels">
+    {SCENARIOS.map((sc, idx) => (
+      <div
+        role="tabpanel"
+        id={`panel-${sc.id}`}
+        aria-labelledby={`tab-${sc.id}`}
+        class="scenario-panel"
+        hidden={idx !== 0}
+        data-scenario-panel={sc.id}
+      >
+        <div class="scenario-panel__info">
+          <span class="eyebrow">{sc.en} · 场景需求与内容推荐</span>
+          <h3>{sc.label}：你需要重点关注什么？</h3>
+          <p class="scenario-panel__summary">{sc.summary}</p>
+          <ul class="scenario-metrics">
+            {sc.focusMetrics.map((m) => (
+              <li>{m}</li>
+            ))}
+          </ul>
+          <p class="disclosure-note">{sc.boundaryNote}</p>
+          <a href={sc.sectionHref} class="btn btn--secondary">进入「{sc.label}」完整专栏 →</a>
+        </div>
+
+        <div class="scenario-panel__recs">
+          <h4>为你推荐的本站专题文章</h4>
+          <div class="rec-list">
+            {sc.recommendedLinks.map((link) => (
+              <a href={link.href} class="rec-item">
+                <span class="tag tag--clay">{link.tag}</span>
+                <span class="rec-item__title">{link.title}</span>
+                <span class="rec-item__arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-scenario-tool]').forEach((root) => {
+      const buttons = root.querySelectorAll('[data-scenario-btn]');
+      const panels = root.querySelectorAll('[data-scenario-panel]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-scenario-btn');
+          buttons.forEach((b) => {
+            const active = b.getAttribute('data-scenario-btn') === target;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((p) => {
+            p.hidden = p.getAttribute('data-scenario-panel') !== target;
+          });
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .scenario-tool {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .scenario-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    border-bottom: 1px solid var(--border);
+    background-color: var(--paper-light);
+  }
+
+  @media (min-width: 768px) {
+    .scenario-tabs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .scenario-tabs {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  .scenario-tab {
+    appearance: none;
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    padding: 0.95rem 0.85rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .scenario-tab:hover {
+    background-color: var(--paper);
+  }
+
+  .scenario-tab.is-active {
+    background-color: var(--white);
+    border-bottom-color: var(--clay);
+  }
+
+  .scenario-tab__en {
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--sage);
+  }
+
+  .scenario-tab__zh {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--ink-strong);
+  }
+
+  .scenario-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .scenario-panel[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .scenario-panel {
+      grid-template-columns: 1.25fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .scenario-panel__info h3 {
+    font-size: 1.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .scenario-panel__summary {
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+
+  .scenario-metrics {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .scenario-metrics li {
+    position: relative;
+    padding-left: 1.25rem;
+    font-size: 0.94rem;
+    color: var(--ink-strong);
+    font-weight: 500;
+  }
+
+  .scenario-metrics li::before {
+    content: "●";
+    position: absolute;
+    left: 0;
+    color: var(--clay);
+    font-size: 0.7rem;
+    top: 0.25rem;
+  }
+
+  .scenario-panel__info .disclosure-note {
+    margin-bottom: 1.25rem;
+  }
+
+  .scenario-panel__recs {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .scenario-panel__recs h4 {
+    font-size: 1rem;
+    margin-bottom: 0.9rem;
+    color: var(--ink-strong);
+  }
+
+  .rec-list {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .rec-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.95rem;
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--ink-strong);
+    transition: transform var(--transition), border-color var(--transition);
+  }
+
+  .rec-item:hover {
+    transform: translateX(3px);
+    border-color: var(--clay);
+    color: var(--clay-dark);
+  }
+
+  .rec-item__title {
+    font-weight: 600;
+    font-size: 0.92rem;
+    flex-grow: 1;
+  }
+
+  .rec-item__arrow {
+    color: var(--clay);
+    font-weight: 700;
+  }
+</style>

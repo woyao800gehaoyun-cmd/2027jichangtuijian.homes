@@ -1,0 +1,290 @@
+---
+import { SECTIONS, SITE } from '../data/site';
+import FAQAccordion from './FAQAccordion.astro';
+import RelatedArticles, { type RelatedArticleItem } from './RelatedArticles.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  section: string;
+  articleType: 'pillar' | 'deep-guide' | 'qa-article';
+  primaryKeyword: string;
+  answerFirst: string;
+  verifiedAt: string;
+  sources: string[];
+  faqs: { question: string; answer: string }[];
+  relatedArticles: RelatedArticleItem[];
+  wordCount: number;
+}
+
+const {
+  title,
+  description,
+  section,
+  articleType,
+  primaryKeyword,
+  answerFirst,
+  verifiedAt,
+  sources,
+  faqs,
+  relatedArticles,
+  wordCount,
+} = Astro.props;
+
+const secMeta = SECTIONS[section];
+const typeLabel =
+  articleType === 'pillar'
+    ? '核心支柱专题'
+    : articleType === 'deep-guide'
+      ? '深度场景指南'
+      : '实用问题解析';
+---
+
+<article class="editorial-article">
+  <div class="container">
+    <nav aria-label="面包屑导航">
+      <ol class="breadcrumb">
+        <li><a href="/">首页</a></li>
+        <li><a href={secMeta?.path ?? '/'}>{secMeta?.name ?? section}</a></li>
+        <li aria-current="page">{title}</li>
+      </ol>
+    </nav>
+
+    <header class="article-header">
+      <div class="article-meta-top">
+        <span class="tag tag--clay">{secMeta?.name ?? section}</span>
+        <span class="tag">{typeLabel}</span>
+        <span class="tag tag--outline">核实日期：{verifiedAt}</span>
+        <span class="tag tag--outline">正文约 {wordCount.toLocaleString('zh-CN')} 字</span>
+      </div>
+      <h1>{title}</h1>
+      <p class="article-lead">{description}</p>
+    </header>
+
+    <section class="answer-first-box" aria-label="核心结论速览">
+      <p class="eyebrow">ANSWER FIRST · 核心结论</p>
+      <p class="answer-first-box__text">{answerFirst}</p>
+    </section>
+
+    <div class="article-layout">
+      <div class="prose article-body">
+        <slot />
+      </div>
+
+      <aside class="article-sidebar" data-pagefind-ignore>
+        <div class="sidebar-card">
+          <h3>文章档案信息</h3>
+          <dl class="sidebar-dl">
+            <div>
+              <dt>归属栏目</dt>
+              <dd><a href={secMeta?.path ?? '/'}>{secMeta?.name ?? section}</a></dd>
+            </div>
+            <div>
+              <dt>核心搜索主题</dt>
+              <dd>{primaryKeyword}</dd>
+            </div>
+            <div>
+              <dt>内容类型</dt>
+              <dd>{typeLabel}</dd>
+            </div>
+            <div>
+              <dt>核实日期</dt>
+              <dd>{verifiedAt}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="sidebar-card sidebar-card--tools">
+          <h3>配套交互工具</h3>
+          <ul>
+            <li><a href="/#scenario-selector">场景需求选择器 →</a></li>
+            <li><a href="/#traffic-estimator">月度流量需求估算器 →</a></li>
+            <li><a href="/#network-glossary">网络体验知识卡 →</a></li>
+            <li><a href="/brands/#brand-comparison">品牌资料透明对比 →</a></li>
+          </ul>
+        </div>
+
+        <div class="disclosure-note">
+          <strong>编辑边界提示：</strong>
+          本文仅探讨网络传输条件与使用场景方法，不保证任何第三方服务商的解锁状态、IP 类型或平台账号政策。
+        </div>
+      </aside>
+    </div>
+
+    {faqs.length > 0 && (
+      <section class="article-faq" aria-label="常见问题">
+        <span class="eyebrow">FREQUENTLY ASKED QUESTIONS</span>
+        <FAQAccordion items={faqs} title="关于本专题的常见问题" />
+      </section>
+    )}
+
+    <section class="article-sources" aria-label="资料来源与核实说明">
+      <h2>资料来源与核实日期</h2>
+      <ul>
+        {sources.map((src) => (
+          <li>{src}</li>
+        ))}
+      </ul>
+      <p class="sources-meta">
+        最后核实日期：{verifiedAt} · {SITE.brandZh}（{SITE.brandEn}）编辑部按公开技术文档、平台官方帮助页与结构化资料口径整理。
+      </p>
+    </section>
+
+    <RelatedArticles articles={relatedArticles} />
+  </div>
+</article>
+
+<style>
+  .editorial-article {
+    padding-block: 2rem 4rem;
+  }
+
+  .article-header {
+    max-width: 860px;
+    margin-bottom: 1.75rem;
+  }
+
+  .article-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .article-header h1 {
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    margin-bottom: 0.85rem;
+  }
+
+  .article-lead {
+    font-size: 1.06rem;
+    color: var(--muted);
+    margin-bottom: 0;
+  }
+
+  .answer-first-box {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--clay);
+    border-radius: var(--radius-md);
+    padding: 1.35rem 1.5rem;
+    margin-bottom: 2.5rem;
+    max-width: 920px;
+  }
+
+  .answer-first-box__text {
+    font-size: 1.02rem;
+    color: var(--ink-strong);
+    margin-bottom: 0;
+    line-height: 1.8;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) 310px;
+    }
+  }
+
+  .article-body {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3.5vw, 2.75rem);
+  }
+
+  .article-sidebar {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .article-sidebar {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  .sidebar-card {
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+  }
+
+  .sidebar-card h3 {
+    font-size: 1rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-dl {
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .sidebar-dl dt {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .sidebar-dl dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .sidebar-card--tools ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .sidebar-card--tools a {
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .article-faq {
+    margin-top: 3rem;
+    max-width: 860px;
+  }
+
+  .article-sources {
+    margin-top: 2.75rem;
+    padding: 1.5rem;
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    max-width: 860px;
+  }
+
+  .article-sources h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .article-sources ul {
+    padding-left: 1.25rem;
+    margin-bottom: 0.85rem;
+    color: var(--ink);
+    font-size: 0.92rem;
+  }
+
+  .sources-meta {
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 0;
+  }
+</style>

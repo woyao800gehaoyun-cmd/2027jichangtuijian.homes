@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <rect width="800" height="420" fill="#FBF8F1"/>
+  <rect x="18" y="18" width="764" height="384" rx="8" fill="#F4EFE5" stroke="#DDD4C8" stroke-width="1.5"/>
+  <text x="48" y="64" fill="#647A67" font-family="sans-serif" font-size="13" letter-spacing="3">NETWORK LITERACY · STABILITY METRICS</text>
+  <text x="48" y="98" fill="#473B31" font-family="Georgia, serif" font-size="24" font-weight="700">延迟、抖动与丢包如何共同影响体验</text>
+
+  <g transform="translate(48, 130)">
+    <rect width="218" height="205" rx="8" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <text x="20" y="36" fill="#B96D50" font-family="Georgia, serif" font-size="18" font-weight="700">延迟 Latency</text>
+    <text x="20" y="62" fill="#82776D" font-family="sans-serif" font-size="13">数据包往返耗时 (ms)</text>
+    <path d="M20 120 H198" stroke="#DDD4C8" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="36" cy="120" r="7" fill="#B96D50"/>
+    <circle cx="182" cy="120" r="7" fill="#647A67"/>
+    <text x="20" y="164" fill="#473B31" font-family="sans-serif" font-size="13">主要影响网页首屏响应、</text>
+    <text x="20" y="184" fill="#473B31" font-family="sans-serif" font-size="13">AI 逐字流式首字等待。</text>
+  </g>
+
+  <g transform="translate(291, 130)">
+    <rect width="218" height="205" rx="8" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <text x="20" y="36" fill="#647A67" font-family="Georgia, serif" font-size="18" font-weight="700">抖动 Jitter</text>
+    <text x="20" y="62" fill="#82776D" font-family="sans-serif" font-size="13">延迟随时间的波动幅度</text>
+    <path d="M20 130 L52 104 L84 136 L116 98 L148 134 L198 112" stroke="#647A67" stroke-width="2.5" fill="none"/>
+    <text x="20" y="164" fill="#473B31" font-family="sans-serif" font-size="13">主要影响语音视频会议、</text>
+    <text x="20" y="184" fill="#473B31" font-family="sans-serif" font-size="13">远程桌面输入跟手度。</text>
+  </g>
+
+  <g transform="translate(534, 130)">
+    <rect width="218" height="205" rx="8" fill="#FFFFFF" stroke="#DDD4C8"/>
+    <text x="20" y="36" fill="#473B31" font-family="Georgia, serif" font-size="18" font-weight="700">丢包 Packet Loss</text>
+    <text x="20" y="62" fill="#82776D" font-family="sans-serif" font-size="13">传输中途丢失并触发重传</text>
+    <rect x="20" y="110" width="24" height="18" rx="3" fill="#647A67"/>
+    <rect x="54" y="110" width="24" height="18" rx="3" fill="#647A67"/>
+    <rect x="88" y="110" width="24" height="18" rx="3" fill="none" stroke="#B96D50" stroke-width="2" stroke-dasharray="3 2"/>
+    <rect x="122" y="110" width="24" height="18" rx="3" fill="#647A67"/>
+    <rect x="156" y="110" width="24" height="18" rx="3" fill="#647A67"/>
+    <text x="20" y="164" fill="#473B31" font-family="sans-serif" font-size="13">即使带宽充足，轻微丢包</text>
+    <text x="20" y="184" fill="#473B31" font-family="sans-serif" font-size="13">也会造成视频缓冲与断流。</text>
+  </g>
+
+  <text x="48" y="376" fill="#82776D" font-family="sans-serif" font-size="13">编辑说明：理解这三项指标比单纯追求“峰值测速数字”更能预判真实日常与晚高峰体验。</text>
+</svg>

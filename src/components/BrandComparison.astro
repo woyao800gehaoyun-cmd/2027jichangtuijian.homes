@@ -1,0 +1,187 @@
+---
+import { getAllBrands } from '../data/brands/index';
+import { getPackagesByBrandId } from '../data/packages/index';
+
+const brands = getAllBrands().map((b) => {
+  const pkgs = getPackagesByBrandId(b.id);
+  const firstPkg = pkgs[0];
+  return {
+    id: b.id,
+    rank: b.rank,
+    rankPrefix: b.rank <= 5 ? `#${b.rank} ` : '',
+    rankLabel: b.rank <= 5 ? `综合推荐第 ${b.rank} 名` : `候选品牌（随机顺位 #${b.rank}）`,
+    slug: b.slug,
+    name: b.name,
+    price: firstPkg?.price ?? '待核实',
+    traffic: firstPkg?.traffic ?? '待核实',
+    featuredPlanNote: b.featuredPlanNote,
+    planCount: pkgs.length,
+    stabilityFocus: b.stabilityFocus,
+    supportFocus: b.supportFocus,
+    routeInfo: b.routeInfo,
+    promoCode: b.promoCode,
+    registerUrl: b.registerUrl,
+    verifiedAt: b.verifiedAt,
+  };
+});
+---
+
+<div class="brand-comparison" id="brand-comparison" data-brand-comparison>
+  <div class="comparison-header">
+    <div>
+      <span class="eyebrow">TRANSPARENT COMPARISON TOOL</span>
+      <h3>机场品牌资料横向对比（共 {brands.length} 家已核实套餐）</h3>
+      <p>默认勾选综合前四名（光年梯、极连云、快狸、边缘节点），你可以自由勾选任意 2–5 家横向对比折前起步价、主推年付/不限时档位、稳定性侧重、客服响应与优惠码。</p>
+    </div>
+  </div>
+
+  <div class="comparison-picker" role="group" aria-label="选择需要对比的品牌">
+    {brands.map((b, idx) => (
+      <label class="picker-chip">
+        <input
+          type="checkbox"
+          value={b.id}
+          checked={idx < 4}
+          data-compare-checkbox
+        />
+        <span>{b.rankPrefix}{b.name}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          {brands.map((b, idx) => (
+            <th data-compare-col={b.id} hidden={idx >= 4}>
+              <a href={`/brands/${b.slug}/`}>{b.rankPrefix}{b.name}</a>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>综合顺位</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>
+              {b.rankLabel}
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th>基础月付起步</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>{b.price} / {b.traffic}</td>
+          ))}
+        </tr>
+        <tr>
+          <th>主推/特色套餐</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>{b.featuredPlanNote}</td>
+          ))}
+        </tr>
+        <tr>
+          <th>稳定性侧重</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>{b.stabilityFocus}</td>
+          ))}
+        </tr>
+        <tr>
+          <th>客服与售后</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>{b.supportFocus}</td>
+          ))}
+        </tr>
+        <tr>
+          <th>优惠码</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}><strong>{b.promoCode}</strong></td>
+          ))}
+        </tr>
+        <tr>
+          <th>官方入口（推广）</th>
+          {brands.map((b, idx) => (
+            <td data-compare-col={b.id} hidden={idx >= 4}>
+              <a href={b.registerUrl} target="_blank" rel="nofollow sponsored noopener" class="btn btn--primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                前往官网 →
+              </a>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-brand-comparison]').forEach((root) => {
+      const boxes = Array.from(root.querySelectorAll('[data-compare-checkbox]'));
+      const sync = () => {
+        const checkedIds = new Set(boxes.filter((b) => b.checked).map((b) => b.value));
+        if (checkedIds.size === 0 && boxes.length > 0) {
+          boxes[0].checked = true;
+          checkedIds.add(boxes[0].value);
+        }
+        root.querySelectorAll('[data-compare-col]').forEach((cell) => {
+          const id = cell.getAttribute('data-compare-col');
+          cell.hidden = !checkedIds.has(id);
+        });
+      };
+      boxes.forEach((box) => box.addEventListener('change', sync));
+      sync();
+    });
+  })();
+</script>
+
+<style>
+  .brand-comparison {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .comparison-header h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .comparison-header p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .comparison-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background-color: var(--paper-light);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .picker-chip input {
+    accent-color: var(--clay);
+  }
+
+  .comparison-table [hidden] {
+    display: none;
+  }
+</style>

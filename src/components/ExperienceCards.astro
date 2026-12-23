@@ -1,0 +1,272 @@
+---
+export interface GlossaryTerm {
+  id: string;
+  zh: string;
+  en: string;
+  unit: string;
+  analogy: string;
+  explanation: string;
+  affects: string[];
+  guideHref: string;
+}
+
+const TERMS: GlossaryTerm[] = [
+  {
+    id: 'latency',
+    zh: '延迟',
+    en: 'Latency / RTT',
+    unit: '毫秒 (ms)',
+    analogy: '好比寄出一封信到收到回信的往返时间。',
+    explanation: '数据从你的设备出发、经中转与出口服务器到达目标网站再返回所需的总耗时。物理距离越远、绕路越多，延迟越高。',
+    affects: ['网页首屏打开响应', 'AI 对话首字输出等待', '远程桌面操作跟手度'],
+    guideHref: '/network-experience/latency-vs-packet-loss/',
+  },
+  {
+    id: 'bandwidth',
+    zh: '带宽',
+    en: 'Bandwidth',
+    unit: 'Mbps',
+    analogy: '好比高速公路的车道总宽度，决定同一时间能并行通过多少车辆。',
+    explanation: '链路在单位时间内能够传输的最大数据量。需要注意的是，测速峰值带宽高并不代表晚高峰持续吞吐一定稳定。',
+    affects: ['4K / 1080p 视频流畅度', '云盘与代码仓库大文件同步', '多设备同时观看视频'],
+    guideHref: '/network-experience/bandwidth-vs-latency/',
+  },
+  {
+    id: 'packet-loss',
+    zh: '丢包',
+    en: 'Packet Loss',
+    unit: '百分比 (%)',
+    analogy: '好比快递分箱寄出，中途丢了几箱必须重新补发。',
+    explanation: '数据包在网络拥塞或链路不稳定时未能到达目的地。TCP 协议会触发重传并主动降速，即使带宽很高，1%–3% 的丢包也会让人感觉明显卡顿。',
+    affects: ['视频频繁缓冲转圈', 'AI 流式回答中途断流', '网页图片加载不全'],
+    guideHref: '/network-experience/latency-vs-packet-loss/',
+  },
+  {
+    id: 'jitter',
+    zh: '抖动',
+    en: 'Jitter',
+    unit: '毫秒波动 (ms)',
+    analogy: '好比通勤有时 20 分钟、有时 60 分钟，让人无法预期节奏。',
+    explanation: '延迟随时间忽高忽低的波动幅度。实时语音与视频会议对抖动极度敏感，抖动过大容易导致声音断续、画面冻结或音画不同步。',
+    affects: ['Zoom / Teams / Meet 视频会议', '实时语音通话质量', 'SSH 与远程桌面输入体验'],
+    guideHref: '/network-experience/jitter-and-stability-explained/',
+  },
+  {
+    id: 'buffering',
+    zh: '缓冲',
+    en: 'Buffering',
+    unit: '预加载时长 (秒)',
+    analogy: '好比蓄水池：进水速度慢于放水速度，水池见底就会暂停等待。',
+    explanation: '视频播放器会提前下载未来几秒到几十秒的画面。当晚高峰丢包、出口拥塞或 CDN 路由绕行导致持续吞吐低于视频码率时，缓冲耗尽就会转圈。',
+    affects: ['Netflix / YouTube 4K 播放', '海外公开课视频回放', '高码率直播观看'],
+    guideHref: '/streaming/video-buffering-root-causes/',
+  },
+  {
+    id: 'dns',
+    zh: 'DNS 解析',
+    en: 'Domain Name System',
+    unit: '解析耗时与准确度',
+    analogy: '好比查通讯录：查得慢或查错地址，再快的车也会走弯路。',
+    explanation: '把网站域名翻译成服务器 IP 地址的过程。若客户端分流配置不当导致本地 DNS 污染、解析过慢或把海外 CDN 解析到错误地区，会直接拖慢打开速度甚至导致 AI 服务报地区异常。',
+    affects: ['网站首次打开等待时间', '流媒体 CDN 就近命中', 'AI 站点域名识别准确性'],
+    guideHref: '/network-experience/dns-and-routing-basics/',
+  },
+];
+---
+
+<div class="experience-cards" id="network-glossary" data-experience-cards>
+  <div class="glossary-pills" role="tablist" aria-label="网络体验核心概念">
+    {TERMS.map((term, idx) => (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        class:list={['glossary-pill', { 'is-active': idx === 0 }]}
+        data-term-btn={term.id}
+      >
+        <span class="glossary-pill__zh">{term.zh}</span>
+        <span class="glossary-pill__en">{term.en}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="glossary-stage">
+    {TERMS.map((term, idx) => (
+      <div class="glossary-card" hidden={idx !== 0} data-term-panel={term.id}>
+        <div class="glossary-card__head">
+          <div>
+            <span class="eyebrow">{term.en}</span>
+            <h3>{term.zh} <span class="glossary-unit">· {term.unit}</span></h3>
+          </div>
+          <a href={term.guideHref} class="btn btn--ghost">深入阅读专题 →</a>
+        </div>
+        <p class="glossary-analogy">「{term.analogy}」</p>
+        <p class="glossary-desc">{term.explanation}</p>
+        <div class="glossary-impacts">
+          <span class="glossary-impacts__label">最直接影响的真实场景：</span>
+          <div class="impact-tags">
+            {term.affects.map((aff) => (
+              <span class="tag">{aff}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-experience-cards]').forEach((root) => {
+      const btns = root.querySelectorAll('[data-term-btn]');
+      const panels = root.querySelectorAll('[data-term-panel]');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-term-btn');
+          btns.forEach((b) => {
+            const active = b.getAttribute('data-term-btn') === id;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((p) => {
+            p.hidden = p.getAttribute('data-term-panel') !== id;
+          });
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .experience-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 860px) {
+    .experience-cards {
+      grid-template-columns: 280px minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  .glossary-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 860px) {
+    .glossary-pills {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .glossary-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background-color: var(--paper-light);
+    border-radius: var(--radius-md);
+    padding: 0.8rem 1rem;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+  }
+
+  .glossary-pill:hover {
+    border-color: var(--clay);
+    transform: translateX(2px);
+  }
+
+  .glossary-pill.is-active {
+    background-color: var(--ink-strong);
+    border-color: var(--ink-strong);
+  }
+
+  .glossary-pill__zh {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink-strong);
+  }
+
+  .glossary-pill__en {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .glossary-pill.is-active .glossary-pill__zh {
+    color: var(--paper-light);
+  }
+
+  .glossary-pill.is-active .glossary-pill__en {
+    color: var(--sage-light);
+  }
+
+  .glossary-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .glossary-card[hidden] {
+    display: none;
+  }
+
+  .glossary-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .glossary-card__head h3 {
+    font-size: 1.55rem;
+    margin: 0;
+  }
+
+  .glossary-unit {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--muted);
+    font-family: var(--font-sans);
+  }
+
+  .glossary-analogy {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    color: var(--clay-dark);
+    background-color: var(--paper-light);
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--clay);
+    margin-bottom: 1.1rem;
+  }
+
+  .glossary-desc {
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+
+  .glossary-impacts__label {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .impact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

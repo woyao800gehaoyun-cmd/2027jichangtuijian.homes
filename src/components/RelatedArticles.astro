@@ -1,0 +1,102 @@
+---
+import { SECTIONS } from '../data/site';
+
+export interface RelatedArticleItem {
+  title: string;
+  description: string;
+  section: string;
+  slug: string;
+  articleType: string;
+}
+
+interface Props {
+  articles: RelatedArticleItem[];
+  heading?: string;
+}
+
+const { articles, heading = '延伸阅读与相关专题' } = Astro.props;
+---
+
+{articles.length > 0 && (
+  <aside class="related-articles" aria-label={heading}>
+    <div class="related-articles__head">
+      <span class="eyebrow">FURTHER READING</span>
+      <h2>{heading}</h2>
+    </div>
+    <div class="related-grid">
+      {articles.map((art) => {
+        const sec = SECTIONS[art.section];
+        return (
+          <a href={`/${art.section}/${art.slug}/`} class="related-card">
+            <span class="tag">{sec?.name ?? art.section}</span>
+            <h3>{art.title}</h3>
+            <p>{art.description}</p>
+            <span class="related-card__more">阅读全文 →</span>
+          </a>
+        );
+      })}
+    </div>
+  </aside>
+)}
+
+<style>
+  .related-articles {
+    margin-top: 3.25rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .related-articles__head h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  @media (min-width: 720px) {
+    .related-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    background-color: var(--paper-light);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    color: var(--ink);
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  }
+
+  .related-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--clay);
+    box-shadow: var(--shadow-soft);
+    color: var(--ink);
+  }
+
+  .related-card h3 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .related-card p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .related-card__more {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--clay-dark);
+  }
+</style>

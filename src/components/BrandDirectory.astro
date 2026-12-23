@@ -1,0 +1,310 @@
+---
+import { getAllBrands } from '../data/brands/index';
+import { getPackagesByBrandId } from '../data/packages/index';
+import { SITE } from '../data/site';
+
+interface Props {
+  limit?: number;
+  showFilter?: boolean;
+}
+
+const { limit, showFilter = true } = Astro.props;
+const allBrands = getAllBrands();
+const brands = (limit ? allBrands.slice(0, limit) : allBrands).map((brand) => {
+  const pkgs = getPackagesByBrandId(brand.id);
+  return {
+    ...brand,
+    pkgs,
+    firstPkg: pkgs[0],
+    isTop5: brand.rank <= 5,
+    isFeatured: brand.rank <= 2,
+    rankBadge: brand.rank <= 5 ? `综合推荐 NO.${brand.rank}` : `精选候选 · 顺位 #${brand.rank}`,
+  };
+});
+const filterTags = ['全部', 'AI工具', '流媒体', '远程办公', '在线学习', '多设备', '日常使用'];
+---
+
+<div class="brand-directory" data-brand-directory>
+  <div class="disclosure-note brand-directory__disclosure">
+    <strong>推广与排名口径说明：</strong>
+    {SITE.disclosure} 本站综合推荐顺位（#1 光年梯、#2 极连云、#3 快狸、#4 边缘节点、#5 速界，其余为随机展示顺位）优先考察长期稳定性、线路体验、日常/晚高峰速度与客服工单处理效率，而不仅比较账面价格。
+  </div>
+
+  {showFilter && (
+    <div class="brand-filters" role="group" aria-label="按使用场景筛选品牌档案">
+      {filterTags.map((tag, idx) => (
+        <button
+          type="button"
+          class:list={['filter-pill', { 'is-active': idx === 0 }]}
+          data-brand-filter={tag}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="brand-grid">
+    {brands.map((brand) => (
+        <article
+          class:list={['brand-card', { 'brand-card--featured': brand.isFeatured }]}
+          data-brand-card
+          data-tags={brand.scenarioTags.join(',')}
+        >
+          <div class="brand-card__top">
+            <div>
+              <span class:list={['brand-rank-badge', { 'brand-rank-badge--top': brand.isTop5 }]}>
+                {brand.rankBadge}
+              </span>
+              <h3>
+                <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+              </h3>
+            </div>
+            <span class="tag tag--clay">优惠码：{brand.promoCode}</span>
+          </div>
+
+          <p class="brand-card__highlight">{brand.featuredPlanNote}</p>
+          <p class="brand-card__summary">{brand.rankingReason}</p>
+
+          <dl class="brand-specs">
+            <div>
+              <dt>基础月付起步</dt>
+              <dd>{brand.firstPkg?.price ?? '待核实'}</dd>
+            </div>
+            <div>
+              <dt>起步月流量</dt>
+              <dd>{brand.firstPkg?.traffic ?? '待核实'}</dd>
+            </div>
+            <div>
+              <dt>收录套餐档位</dt>
+              <dd>共 {brand.pkgs.length} 档可选</dd>
+            </div>
+            <div>
+              <dt>核实日期</dt>
+              <dd>{brand.verifiedAt}</dd>
+            </div>
+          </dl>
+
+          <div class="brand-card__tags">
+            {brand.scenarioTags.map((t) => (
+              <span class="tag">{t}</span>
+            ))}
+          </div>
+
+          <div class="brand-card__actions">
+            <a href={`/brands/${brand.slug}/`} class="btn btn--secondary">全部 {brand.pkgs.length} 档套餐与评价</a>
+            <a
+              href={brand.registerUrl}
+              target="_blank"
+              rel="nofollow sponsored noopener"
+              class="btn btn--primary"
+            >
+              前往官网（推广）
+            </a>
+          </div>
+          <p class="brand-card__disclosure-mini">{brand.promotionDisclosure}</p>
+        </article>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-brand-directory]').forEach((root) => {
+      const btns = root.querySelectorAll('[data-brand-filter]');
+      const cards = root.querySelectorAll('[data-brand-card]');
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.getAttribute('data-brand-filter');
+          btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          cards.forEach((card) => {
+            const tags = (card.getAttribute('data-tags') || '').split(',');
+            card.hidden = tag !== '全部' && !tags.includes(tag);
+          });
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .brand-directory__disclosure {
+    margin-bottom: 1.5rem;
+  }
+
+  .brand-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background-color: var(--white);
+    color: var(--ink);
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+  }
+
+  .filter-pill:hover {
+    border-color: var(--clay);
+  }
+
+  .filter-pill.is-active {
+    background-color: var(--clay);
+    border-color: var(--clay);
+    color: var(--white);
+  }
+
+  .brand-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 720px) {
+    .brand-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .brand-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .brand-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+
+  .brand-card--featured {
+    border-top: 3px solid var(--clay);
+    background-color: var(--paper-light);
+  }
+
+  .brand-card[hidden] {
+    display: none;
+  }
+
+  .brand-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    border-color: var(--clay);
+  }
+
+  .brand-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .brand-rank-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    color: var(--sage);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.2rem;
+  }
+
+  .brand-rank-badge--top {
+    color: var(--clay-dark);
+  }
+
+  .brand-card__top h3 {
+    font-size: 1.32rem;
+    margin: 0;
+  }
+
+  .brand-card__top h3 a {
+    color: var(--ink-strong);
+  }
+
+  .brand-card__top h3 a:hover {
+    color: var(--clay);
+  }
+
+  .brand-card__highlight {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--clay-dark);
+    background-color: var(--clay-soft);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-sm);
+    margin: 0;
+  }
+
+  .brand-card__summary {
+    font-size: 0.88rem;
+    color: var(--ink);
+    margin: 0;
+    flex-grow: 1;
+    line-height: 1.65;
+  }
+
+  .brand-specs {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem;
+    padding: 0.8rem;
+    background-color: var(--white);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+
+  .brand-specs dt {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .brand-specs dd {
+    margin: 0.12rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-strong);
+  }
+
+  .brand-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .brand-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.55rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .brand-card__actions .btn {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.83rem;
+  }
+
+  .brand-card__disclosure-mini {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.45;
+  }
+</style>
