@@ -43,7 +43,7 @@ export const BRANDS: BrandRecord[] = [
     supportedDevices: '支持常见手机、电脑与平板多端订阅（并发条款以官网最新说明为准）',
     supportedClients: '兼容主流 Clash / Mihomo、Shadowrocket、Sing-box 等通用订阅客户端',
     promoCode: 'GNT80',
-    registerUrl: 'https://gnt001.gntvipaff.cc/#/?code=3Nq3FpHu',
+    registerUrl: 'https://vip01.gntvipaff.cc/#/?code=3Nq3FpHu',
     isSponsored: true,
     promotionDisclosure: '合作推广链接（已标注 rel="nofollow sponsored noopener"），优惠码 GNT80 适用条件以结账页实时显示为准。',
     editorialNotes:
